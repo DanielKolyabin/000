@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#3F51B5</color>
+    <color name="colorPrimaryDark">#303F9F</color>
+    <color name="colorAccent">#EC3796</color>
+    <color name="colorFuchsia">#EC3796</color>
+    <color name="red_alert_dialog_text">#BB0000</color>
+    <color name="textGreen">#008000</color>
+    <color name="white">#ffffff</color>
+    <color name="black">#000000</color>
+    <color name="selectedMenuItemBackground">#BBBBBB</color>
+</resources>
