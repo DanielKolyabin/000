@@ -23,7 +23,7 @@ class ExternalStoragePermissionFC(a: Activity) : FeatureChecker(a) {
 
     override fun requestFeature() {
         if (dialogShowed) return
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         activity?.let {
             dialogShowed = true
             it.showDialog(

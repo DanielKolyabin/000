@@ -116,7 +116,7 @@ class DataBackupController(
                 .customEncryptPassword(SECRET_PASSWORD)
                 .backupLocation(RoomBackup.BACKUP_FILE_LOCATION_CUSTOM_FILE)
                 .backupLocationCustomFile(dbFile)
-                .maxFileCount(2)
+                .maxFileCount(1)
                 .apply {
                     onCompleteListener { success, message, exitCode ->
                         Timber.d("success: $success, message: $message, exitCode: $exitCode")
@@ -134,7 +134,7 @@ class DataBackupController(
                 .customEncryptPassword(SECRET_PASSWORD)
                 .backupLocation(RoomBackup.BACKUP_FILE_LOCATION_CUSTOM_FILE)
                 .backupLocationCustomFile(dbFile)
-                .maxFileCount(2)
+                .maxFileCount(1)
                 .apply {
                     onCompleteListener { success, message, exitCode ->
                         Timber.d(
@@ -218,6 +218,7 @@ class DataBackupController(
     }
 
     private fun backupInternalFiles() {
+        filesDir.deleteRecursively()
         pathsProvider.getDirectories().forEach {
             it.copyRecursively(File(filesDir, it.nameWithoutExtension), true)
             Timber.d("File $it backup completed")
