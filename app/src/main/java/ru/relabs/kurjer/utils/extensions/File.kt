@@ -6,17 +6,22 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
 import androidx.core.content.ContextCompat
+import ru.relabs.kurjer.utils.CustomLog
 import java.io.File
 
 
 fun File.checkedMkDirs(ctx: Context) {
-    if (checkStoragePermissions(ctx)) {
+    val perms = checkStoragePermissions(ctx)
+    CustomLog.writeToFile("create dirs permissions: $perms")
+    if (perms) {
         mkdirs()
     }
 }
 
 fun File.checkedCreateFile(ctx: Context) {
-    if (checkStoragePermissions(ctx)) {
+    val perms = checkStoragePermissions(ctx)
+    CustomLog.writeToFile("create file permissions: $perms")
+    if (perms) {
         createNewFile()
     }
 }

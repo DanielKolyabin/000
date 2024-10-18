@@ -19,6 +19,7 @@ import ru.relabs.kurjer.domain.storage.AppPreferences
 import ru.relabs.kurjer.domain.storage.AuthTokenStorage
 import ru.relabs.kurjer.domain.storage.CurrentUserStorage
 import ru.relabs.kurjer.domain.storage.SavedUserStorage
+import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.Either
 import ru.relabs.kurjer.utils.Left
 import ru.relabs.kurjer.utils.Right
@@ -64,17 +65,23 @@ class DataBackupController(
     suspend fun startBackup() {
         withContext(Dispatchers.IO) {
             deleteOldBackups()
+            CustomLog.writeToFile("Backup scope launched")
             Timber.d("Scope launched")
             while (true) {
-                delay(TimeUnit.MINUTES.toMillis(10))
+//                delay(TimeUnit.MINUTES.toMillis(10))
+                delay(TimeUnit.MINUTES.toMillis(1))
                 Timber.d("Scope works")
                 if (currentUserStorage.getCurrentUserLogin() != null && authTokenStorage.getToken() != null) {
                     when (val r = backup()) {
                         is Right -> {
+                            CustomLog.writeToFile("Backup Succeed")
                             Timber.d("BackupSucceed")
                         }
 
                         is Left -> {
+                            CustomLog.writeToFile("Backup Error")
+                            CustomLog.writeToFile("${r.value.message}")
+                            CustomLog.writeToFile(CustomLog.getStacktraceAsString(r.value))
                             Timber.d(r.value.message ?: "")
                             r.value.stackTrace.forEach {
                                 Timber.d("$it")
@@ -97,6 +104,10 @@ class DataBackupController(
 
 
     fun backup(): Either<Exception, Unit> = Either.of {
+        val dirExists = backupDir.exists()
+        CustomLog.writeToFile("Directory exists: $dirExists")
+        if (!dirExists)
+            backupDir.checkedMkDirs(ctx)
         backupDatabase()
         backupInternalFiles()
         backupPreferences()
