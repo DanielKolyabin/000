@@ -25,13 +25,16 @@ class PermissionFeatureChecker(a: Activity) : FeatureChecker(a) {
         android.Manifest.permission.READ_PHONE_STATE,
         android.Manifest.permission.WAKE_LOCK,
         android.Manifest.permission.DISABLE_KEYGUARD
-    ) + if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R)
+    ) + if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R) {
         listOf(
             android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
             android.Manifest.permission.READ_EXTERNAL_STORAGE
-        ) else listOf(
-
         )
+    } else {
+        listOf()
+    } + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        listOf(android.Manifest.permission.POST_NOTIFICATIONS)
+    } else listOf()
 
 
     override fun isFeatureEnabled(): Boolean {
@@ -115,6 +118,7 @@ class PermissionFeatureChecker(a: Activity) : FeatureChecker(a) {
         android.Manifest.permission.READ_PHONE_STATE -> "Доступ к информации о телефоне"
         android.Manifest.permission.WAKE_LOCK -> "Доступ к выводу устройства из сна"
         android.Manifest.permission.DISABLE_KEYGUARD -> "Доступ к запуску с экрана блокировки"
+        android.Manifest.permission.POST_NOTIFICATIONS -> "Отправка уведмолений"
         else -> "Неизвестно"
     }
 
