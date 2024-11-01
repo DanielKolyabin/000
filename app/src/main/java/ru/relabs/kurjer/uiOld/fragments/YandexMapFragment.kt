@@ -15,7 +15,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import com.github.terrakok.cicerone.Router
 import com.yandex.mapkit.MapKitFactory
-import com.yandex.mapkit.geometry.BoundingBox
 import com.yandex.mapkit.geometry.Circle
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
@@ -94,9 +93,10 @@ class YandexMapFragment : Fragment() {
         binding.mapview.map.isRotateGesturesEnabled = false
 
         binding.mapview.map.move(CameraPosition(point, 14f, 0f, 0f))
-        userLocationLayer = MapKitFactory.getInstance().createUserLocationLayer(binding.mapview.mapWindow).apply {
-            isVisible = true
-        }
+        userLocationLayer =
+            MapKitFactory.getInstance().createUserLocationLayer(binding.mapview.mapWindow).apply {
+                isVisible = true
+            }
 
 
         val userLocation = locationProvider.lastReceivedLocation()
@@ -139,21 +139,20 @@ class YandexMapFragment : Fragment() {
         }
 
         storages.forEach {
-            binding.mapview.map.mapObjects.addPlacemark(
-                Point(it.storageLat.toDouble(), it.storageLong.toDouble()),
-                ColoredIconProvider(binding.mapview.context, Color.BLACK)
-            ).apply {
+            val point = Point(it.storageLat.toDouble(), it.storageLong.toDouble())
+            binding.mapview.mapWindow.map.mapObjects.addPlacemark().apply {
+                geometry = point
+                setIcon(ColoredIconProvider(binding.mapview.context, Color.BLACK))
                 userData = IconType.Storage
             }
 
-            binding.mapview.map.mapObjects.addCircle(
-                Circle(Point(it.storageLat.toDouble(), it.storageLong.toDouble()), STORAGE_RADIUS),
-                Color.BLACK,
-                2f,
-                ColorUtils.setAlphaComponent(Color.BLACK, 125)
-            ).apply {
-                userData = IconType.Storage
-            }
+            binding.mapview.mapWindow.map.mapObjects.addCircle(Circle(point, STORAGE_RADIUS))
+                .apply {
+                    strokeWidth = 2f
+                    strokeColor = Color.BLACK
+                    fillColor = ColorUtils.setAlphaComponent(Color.BLACK, 125)
+                    userData = IconType.Storage
+                }
         }
     }
 
@@ -189,13 +188,14 @@ class YandexMapFragment : Fragment() {
                 if (minLat == null || maxLat == null || minLong == null || maxLong == null) {
                     return getCameraPosition(listOfNotNull(coloredAddresses.firstOrNull()))
                 }
-                return binding.mapview.map?.cameraPosition(
-                    BoundingBox(
-                        Point(minLat, minLong),
-                        Point(maxLat, maxLong)
-                    )
-                )
-                    ?: getCameraPosition(listOfNotNull(coloredAddresses.firstOrNull()))
+                return getCameraPosition(listOfNotNull(coloredAddresses.firstOrNull()))
+
+//                binding.mapview.map?.cameraPosition(
+//                    BoundingBox(
+//                        Point(minLat, minLong),
+//                        Point(maxLat, maxLong)
+//                    )
+//                )
             }
         }
     }
@@ -211,24 +211,22 @@ class YandexMapFragment : Fragment() {
     private fun showAddress(coloredAddress: AddressWithColor) {
         val address = coloredAddress.address
         if (address.lat != 0f && address.long != 0f) {
-            val ctx = context ?: return
             val point = Point(address.lat.toDouble(), address.long.toDouble())
 
-            binding.mapview.map.mapObjects
-                .addPlacemark(point, ColoredIconProvider(ctx, coloredAddress.color))
-                .apply {
-                    userData = address
-                }
-
-            binding.mapview.map.mapObjects.addCircle(
-                Circle(point, ADDRESS_RADIUS),
-                R.color.colorPrimary,
-                2f,
-                ColorUtils.setAlphaComponent(coloredAddress.color, 125)
-            ).apply {
-                userData = address
-                addTapListener(clickListener)
+            binding.mapview.mapWindow.map.mapObjects.addPlacemark().apply {
+                geometry = point
+                setIcon(ColoredIconProvider(binding.mapview.context, coloredAddress.color))
+                userData = IconType.Address
             }
+
+            binding.mapview.mapWindow.map.mapObjects.addCircle(Circle(point, ADDRESS_RADIUS))
+                .apply {
+                    strokeWidth = 2f
+                    strokeColor =  R.color.colorPrimary
+                    fillColor = ColorUtils.setAlphaComponent(coloredAddress.color, 125)
+                    userData = IconType.Address
+                    addTapListener(clickListener)
+                }
         }
     }
 

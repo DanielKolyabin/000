@@ -68,8 +68,7 @@ class DataBackupController(
             CustomLog.writeToFile("Backup scope launched")
             Timber.d("Scope launched")
             while (true) {
-//                delay(TimeUnit.MINUTES.toMillis(10))
-                delay(TimeUnit.MINUTES.toMillis(1))
+                delay(TimeUnit.MINUTES.toMillis(10))
                 Timber.d("Scope works")
                 if (currentUserStorage.getCurrentUserLogin() != null && authTokenStorage.getToken() != null) {
                     when (val r = backup()) {
@@ -94,6 +93,7 @@ class DataBackupController(
             }
         }
     }
+
     private fun deleteOldBackups() {
         backupDir.listFiles()?.forEach { file ->
             if (file.name.startsWith("backup")) {

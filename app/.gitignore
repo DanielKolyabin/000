@@ -1,1 +1,29 @@
 /build
+# Default ignored files
+/shelf/
+/workspace.xml
+# Gradle files
+.gradle/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS Files
+*.log
+
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+output.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+/debugV2Server/release/output-metadata.json
+/productServerV2/release/output-metadata.json
