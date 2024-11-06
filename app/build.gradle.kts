@@ -133,7 +133,7 @@ dependencies {
     implementation("com.google.firebase:firebase-crashlytics:18.3.7")
 
     //Various
-    implementation("com.yandex.android:maps.mobile:4.8.1-full")
+    implementation("com.yandex.android:maps.mobile:4.8.1-lite")
     implementation("com.google.android.gms:play-services-location:20.0.0")
     implementation("com.github.instacart.truetime-android:library:3.5")
     implementation("joda-time:joda-time:2.10.1")

@@ -224,7 +224,7 @@ class YandexMapFragment : Fragment() {
                     strokeWidth = 2f
                     strokeColor =  R.color.colorPrimary
                     fillColor = ColorUtils.setAlphaComponent(coloredAddress.color, 125)
-                    userData = IconType.Address
+                    userData = address
                     addTapListener(clickListener)
                 }
         }
@@ -290,7 +290,7 @@ class YandexMapFragment : Fragment() {
         fun getLocation(): Coordinates
     }
 
-    private enum class IconType {
+    enum class IconType {
         Address, Storage
     }
 }
