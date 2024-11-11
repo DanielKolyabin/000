@@ -1,6 +1,7 @@
 package ru.relabs.kurjer.domain.useCases
 
 import android.location.Location
+import ru.relabs.kurjer.BuildConfig
 import ru.relabs.kurjer.data.database.entities.ReportQueryItemEntity
 import ru.relabs.kurjer.data.database.entities.ReportQueryItemEntranceData
 import ru.relabs.kurjer.domain.controllers.TaskEvent
@@ -55,14 +56,15 @@ class ReportUseCase(
             taskItem.address.id.id,
             getReportLocation(location),
             Date(),
-            result?.description ?: "",
+            "ver${BuildConfig.VERSION_CODE} ${result?.description}" ,
             when (taskItem) {
                 is TaskItem.Common -> taskItem.entrancesData.map {
                     val en = it.number
                     val resultData = result?.entrances?.firstOrNull { it.entranceNumber == en }
                     ReportQueryItemEntranceData(
                         en.number,
-                        (resultData?.selection?.let { ReportEntranceSelectionMapper.toBits(it) } ?: 0),
+                        (resultData?.selection?.let { ReportEntranceSelectionMapper.toBits(it) }
+                            ?: 0),
                         resultData?.userDescription ?: "",
                         resultData?.isPhotoRequired ?: it.photoRequired
                     )
