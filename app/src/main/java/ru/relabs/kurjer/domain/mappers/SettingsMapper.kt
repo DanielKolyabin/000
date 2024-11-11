@@ -8,6 +8,8 @@ object SettingsMapper {
     fun fromRaw(raw: SettingsResponse) = AppSettings(
         isCloseRadiusRequired = !raw.radius.closeAnyDistance,
         isPhotoRadiusRequired = !raw.radius.photoAnyDistance,
+//        isCloseRadiusRequired = false,
+//        isPhotoRadiusRequired = false,
         isStorageCloseRadiusRequired = !raw.radius.storageCloseAnyDistance,
         isStoragePhotoRadiusRequired = !raw.radius.storagePhotoAnyDistance,
         gpsRefreshTimes = GpsRefreshTimes(

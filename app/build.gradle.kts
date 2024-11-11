@@ -20,7 +20,7 @@ android {
             enableV2Signing = true
         }
     }
-    compileSdk = 33
+    compileSdk = 34
     defaultConfig {
         applicationId = "abix.kurjer"
         minSdk = 26
@@ -115,10 +115,11 @@ dependencies {
     implementation("androidx.room:room-ktx:2.5.2")
 
     // Glide
-    implementation("com.github.bumptech.glide:glide:${Config.Versions.glide}")
-    implementation("com.github.bumptech.glide:okhttp3-integration:${Config.Versions.glide}")
-    ksp("com.github.bumptech.glide:compiler:${Config.Versions.glide}")
-    implementation("com.github.bumptech.glide:compose:1.0.0-alpha.1")
+    val glideVersion = "5.0.0-rc01"
+    implementation("com.github.bumptech.glide:glide:$glideVersion")
+    implementation("com.github.bumptech.glide:okhttp3-integration:${glideVersion}")
+    ksp("com.github.bumptech.glide:compiler:${glideVersion}")
+    implementation("com.github.bumptech.glide:compose:1.0.0-beta01")
 
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
