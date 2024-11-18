@@ -54,7 +54,17 @@ android {
         }
         getByName("release") {
             buildConfigField("String", "YA_KEY", "\"9be78b32-1265-4157-bf15-999b8d747a5c\"")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                // Includes the default ProGuard rules files that are packaged with
+                // the Android Gradle plugin. To learn more, go to the section about
+                // R8 configuration files.
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+
+                // Includes a local, custom Proguard rules file
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("config")
         }
     }
@@ -73,7 +83,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
     namespace = "ru.relabs.kurjer"
-    packagingOptions {
+    packaging {
         resources.excludes.add("META-INF/versions/9/previous-compilation-data.bin")
     }
 }

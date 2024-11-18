@@ -18,7 +18,6 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.Flow
@@ -41,7 +40,6 @@ interface LocationProvider {
     fun stopInBackground()
 }
 
-@ExperimentalCoroutinesApi
 class PlayServicesLocationProvider(
     private val client: FusedLocationProviderClient,
     private val application: Application,
@@ -178,7 +176,7 @@ class PlayServicesLocationProvider(
     }
 }
 
-@ExperimentalCoroutinesApi
+
 class NativeLocationProvider(
     private val client: LocationManager,
     private val application: Application,
