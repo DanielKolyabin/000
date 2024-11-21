@@ -13,8 +13,8 @@ class XiaomiPermissionsFeatureChecker(a: Activity) : FeatureChecker(a) {
     private var dialogShowed: Boolean = false
 
     override fun isFeatureEnabled(): Boolean {
-        if (!XiaomiUtilities.isMIUI) return true
         val a = activity ?: return false
+        if (!XiaomiUtilities.isMiui(appContext = a)) return true
         return XiaomiUtilities.isCustomPermissionGranted(a, XiaomiUtilities.OP_SHOW_WHEN_LOCKED)
                 && XiaomiUtilities.isCustomPermissionGranted(a, XiaomiUtilities.OP_BACKGROUND_START_ACTIVITY)
                 && XiaomiUtilities.isCustomPermissionGranted(a, XiaomiUtilities.OP_POPUPS)
