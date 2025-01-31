@@ -48,7 +48,7 @@ object NetworkHelper {
         return isMobileDataEnabled
     }
 
-    fun isAirplaneModeEnabled(context: Context?): Boolean {
+    private fun isAirplaneModeEnabled(context: Context?): Boolean {
         context ?: return false
         return Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0
     }

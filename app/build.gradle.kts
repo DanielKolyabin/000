@@ -25,7 +25,7 @@ android {
         applicationId = "abix.kurjer"
         minSdk = 26
         targetSdk = 33
-        versionCode = 286
+        versionCode = 288
         versionName = "$versionCode"
         buildConfigField("Boolean", "FEATURE_PHOTO_RADIUS", "true")
     }
@@ -97,9 +97,10 @@ tasks {
     }
 }
 
-
+//noinspection GradleDependency
 dependencies {
     implementation(fileTree(mapOf("dir" to "libs", "include" to "*.jar")))
+
     implementation("com.google.android.material:material:1.9.0")
 
 //    debugImplementation("com.amitshekhar.android:debug-db:1.0.4")

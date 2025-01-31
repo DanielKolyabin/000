@@ -82,12 +82,13 @@ fun TasksScreen(controller: ElmController<TasksContext, TasksState>, onCrashLogC
     val density = LocalDensity.current
     val scaffoldState = rememberScaffoldState()
 
-    Scaffold(modifier = Modifier.fillMaxSize(),
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
         scaffoldState = scaffoldState,
         drawerContent = {
             TasksDrawer(userLogin = userLogin, onCrashLogClicked)
-        }) {
-
+        }
+    ) {
         Column(Modifier.padding(it)) {
             TasksAppBar(
                 title = stringResource(R.string.tasks_title),

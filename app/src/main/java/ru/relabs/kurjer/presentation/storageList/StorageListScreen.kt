@@ -32,23 +32,28 @@ import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorFuchsia
 import ru.relabs.kurjer.presentation.base.tea.ElmController
 
 @Composable
-fun StorageListScreen(controller: ElmController<StorageListContext, StorageListState>) = ElmScaffold(controller) {
-    val isLoading by watchAsState { it.loaders > 0 }
-    val storageWithTasksList by watchAsState { it.storageWithTasksList }
+fun StorageListScreen(controller: ElmController<StorageListContext, StorageListState>) =
+    ElmScaffold(controller) {
+        val isLoading by watchAsState { it.loaders > 0 }
+        val storageWithTasksList by watchAsState { it.storageWithTasksList }
 
-    AppBarLoadableContainer(
-        isLoading = isLoading,
-        painterId = R.drawable.ic_back_new,
-        title = stringResource(R.string.storage_addresses_title),
-        onBackClicked = { sendMessage(StorageListMessages.msgNavigateBack()) }) {
+        AppBarLoadableContainer(
+            isLoading = isLoading,
+            painterId = R.drawable.ic_back_new,
+            title = stringResource(R.string.storage_addresses_title),
+            onBackClicked = { sendMessage(StorageListMessages.msgNavigateBack()) }) {
 
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(storageWithTasksList) {
-                StorageItem(storage = it.storage, tasks = it.tasks)
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(storageWithTasksList) { storageWithTasks ->
+                    if (storageWithTasks.tasks.any { it.task.listSort.last() == '1' })
+                        StorageItem(
+                            storage = storageWithTasks.storage,
+                            tasks = storageWithTasks.tasks
+                        )
+                }
             }
         }
     }
-}
 
 @Composable
 private fun ElmScaffoldContext<StorageListContext, StorageListState>.StorageItem(

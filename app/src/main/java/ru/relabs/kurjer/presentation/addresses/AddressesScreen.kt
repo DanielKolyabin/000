@@ -78,95 +78,101 @@ import ru.relabs.kurjer.presentation.base.compose.common.themes.sansSerifMedium
 import ru.relabs.kurjer.presentation.base.tea.ElmController
 
 @Composable
-fun AddressesScreen(controller: ElmController<AddressesContext, AddressesState>) = ElmScaffold(controller) {
-    val isLoading by watchAsState { it.loaders > 0 }
-    val tasks by watchAsState { it.tasks }
-    val sortedTasks by watchAsState { it.sortedTasks }
-    val selectedAddress by watchAsState { it.selectedListAddress }
-    val searchFilter by watchAsState { it.searchFilter }
-    val otherCount by watchAsState { it.otherCount }
-    val scope = rememberCoroutineScope()
-    val listState = rememberLazyListState()
-    val targetScrollItem by remember {
-        derivedStateOf {
-            if (listState.layoutInfo.totalItemsCount == 0 || selectedAddress == null) return@derivedStateOf null
-            val singleItems = listState.layoutInfo.totalItemsCount - sortedTasks.size
+fun AddressesScreen(controller: ElmController<AddressesContext, AddressesState>) =
+    ElmScaffold(controller) {
+        val isLoading by watchAsState { it.loaders > 0 }
+        val tasks by watchAsState { it.tasks }
+        val sortedTasks by watchAsState { it.sortedTasks }
+        val selectedAddress by watchAsState { it.selectedListAddress }
+        val searchFilter by watchAsState { it.searchFilter }
+        val otherCount by watchAsState { it.otherCount }
+        val scope = rememberCoroutineScope()
+        val listState = rememberLazyListState()
+        val targetScrollItem by remember {
+            derivedStateOf {
+                if (listState.layoutInfo.totalItemsCount == 0 || selectedAddress == null) return@derivedStateOf null
+                val singleItems = listState.layoutInfo.totalItemsCount - sortedTasks.size
 
-            selectedAddress?.let { address ->
-                sortedTasks.indexOfFirst { it is AddressesItem.GroupHeader && it.subItems.firstOrNull()?.address?.id == address.id }
-                    .takeIf { idx -> idx >= 0 }?.let { idx ->
-                        return@derivedStateOf idx + singleItems
-                    }
-            }
-            null
-        }
-    }
-    var flashingItemIdx: Int? by remember { mutableStateOf(null) }
-    var actualScrollItem: Int? by remember { mutableStateOf(null) }
-    var animationJob: Job? by remember { mutableStateOf(null) }
-
-    LaunchedEffect(targetScrollItem) {
-        if (animationJob?.isActive == true && targetScrollItem == null) {
-            return@LaunchedEffect
-        }
-        actualScrollItem = targetScrollItem
-    }
-    LaunchedEffect(actualScrollItem) {
-        actualScrollItem?.let {
-            val job = async { listState.animateScrollToItem(it) }
-            animationJob = job
-            job.await()
-            flashingItemIdx = selectedAddress?.let { address ->
-                sortedTasks.indexOfFirst { it is AddressesItem.GroupHeader && it.subItems.firstOrNull()?.address?.id == address.id }
-            }
-            scope.launch {
-                delay(2000)
-                flashingItemIdx = null
-            }
-        }
-    }
-    AppBarLoadableContainer(
-        isLoading = isLoading,
-        painterId = R.drawable.ic_back_new,
-        title = stringResource(R.string.addresses_title),
-        onBackClicked = { sendMessage(AddressesMessages.msgNavigateBack()) }
-    ) {
-        Box {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 100.dp)
-            ) {
-                if (tasks.size == 1)
-                    item { SortingItem() }
-                if (tasks.isNotEmpty())
-                    item { SearchItem() }
-                if (isLoading && tasks.isEmpty())
-                    item { LoaderItem() }
-                if (tasks.isNotEmpty() && tasks.any { it.deliveryType == TaskDeliveryType.Address })
-                    item { StorageItem() }
-                itemsIndexed(sortedTasks) { idx, it ->
-                    when (it) {
-                        is AddressesItem.GroupHeader -> HeaderItem(it.subItems, it.showBypass, flashingItemIdx == idx)
-                        is AddressesItem.AddressItem -> TaskItem(it.task, it.taskItem)
-                        is AddressesItem.FirmItem -> TaskItem(it.task, it.taskItem)
-                    }
+                selectedAddress?.let { address ->
+                    sortedTasks.indexOfFirst { it is AddressesItem.GroupHeader && it.subItems.firstOrNull()?.address?.id == address.id }
+                        .takeIf { idx -> idx >= 0 }?.let { idx ->
+                            return@derivedStateOf idx + singleItems
+                        }
                 }
-                if (searchFilter.isNotEmpty())
-                    item { OtherAddressesItem(otherCount) }
+                null
             }
-            DeliveryButton(
-                text = stringResource(R.string.show_task_on_map).uppercase(),
-                contentPadding = PaddingValues(vertical = 4.dp),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 12.dp)
-            ) { sendMessage(AddressesMessages.msgGlobalMapClicked()) }
         }
+        var flashingItemIdx: Int? by remember { mutableStateOf(null) }
+        var actualScrollItem: Int? by remember { mutableStateOf(null) }
+        var animationJob: Job? by remember { mutableStateOf(null) }
+
+        LaunchedEffect(targetScrollItem) {
+            if (animationJob?.isActive == true && targetScrollItem == null) {
+                return@LaunchedEffect
+            }
+            actualScrollItem = targetScrollItem
+        }
+        LaunchedEffect(actualScrollItem) {
+            actualScrollItem?.let {
+                val job = async { listState.animateScrollToItem(it) }
+                animationJob = job
+                job.await()
+                flashingItemIdx = selectedAddress?.let { address ->
+                    sortedTasks.indexOfFirst { it is AddressesItem.GroupHeader && it.subItems.firstOrNull()?.address?.id == address.id }
+                }
+                scope.launch {
+                    delay(2000)
+                    flashingItemIdx = null
+                }
+            }
+        }
+        AppBarLoadableContainer(
+            isLoading = isLoading,
+            painterId = R.drawable.ic_back_new,
+            title = stringResource(R.string.addresses_title),
+            onBackClicked = { sendMessage(AddressesMessages.msgNavigateBack()) }
+        ) {
+            Box {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 100.dp)
+                ) {
+                    if (tasks.size == 1)
+                        item { SortingItem() }
+                    if (tasks.isNotEmpty())
+                        item { SearchItem() }
+                    if (isLoading && tasks.isEmpty())
+                        item { LoaderItem() }
+                    if (tasks.isNotEmpty() && tasks.any { it.deliveryType == TaskDeliveryType.Address } && tasks.any { it.listSort.last() == '1' })
+                        item { StorageItem() }
+                    itemsIndexed(sortedTasks) { idx, it ->
+                        when (it) {
+                            is AddressesItem.GroupHeader -> HeaderItem(
+                                it.subItems,
+                                it.showBypass,
+                                flashingItemIdx == idx
+                            )
+
+                            is AddressesItem.AddressItem -> TaskItem(it.task, it.taskItem)
+                            is AddressesItem.FirmItem -> TaskItem(it.task, it.taskItem)
+                        }
+                    }
+                    if (searchFilter.isNotEmpty())
+                        item { OtherAddressesItem(otherCount) }
+                }
+                DeliveryButton(
+                    text = stringResource(R.string.show_task_on_map).uppercase(),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 12.dp)
+                ) { sendMessage(AddressesMessages.msgGlobalMapClicked()) }
+            }
+        }
+        StorageErrorDialogController()
     }
-    StorageErrorDialogController()
-}
 
 @Composable
 private fun ElmScaffoldContext<AddressesContext, AddressesState>.HeaderItem(
@@ -215,7 +221,13 @@ private fun ElmScaffoldContext<AddressesContext, AddressesState>.HeaderItem(
                     .size(32.dp)
                     .then(
                         if (!noneCreated)
-                            Modifier.clickable { sendMessage(AddressesMessages.msgAddressMapClicked(items)) }
+                            Modifier.clickable {
+                                sendMessage(
+                                    AddressesMessages.msgAddressMapClicked(
+                                        items
+                                    )
+                                )
+                            }
                         else
                             Modifier
                     )
@@ -292,7 +304,13 @@ private fun ElmScaffoldContext<AddressesContext, AddressesState>.TaskItem(
                         }
 
                         TaskItemState.CREATED -> {
-                            Modifier.clickable { sendMessage(AddressesMessages.msgTaskItemMapClicked(task)) }
+                            Modifier.clickable {
+                                sendMessage(
+                                    AddressesMessages.msgTaskItemMapClicked(
+                                        task
+                                    )
+                                )
+                            }
                         }
                     }
                 )
@@ -325,7 +343,11 @@ private fun ElmScaffoldContext<AddressesContext, AddressesState>.SortingItem(mod
             modifier = Modifier
                 .height(36.dp)
         ) {
-            Text(text = stringResource(R.string.sort_standart_button), fontSize = 10.sp, color = Color.Black)
+            Text(
+                text = stringResource(R.string.sort_standart_button),
+                fontSize = 10.sp,
+                color = Color.Black
+            )
         }
         Button(
             onClick = {
@@ -342,13 +364,20 @@ private fun ElmScaffoldContext<AddressesContext, AddressesState>.SortingItem(mod
             modifier = Modifier
                 .height(36.dp)
         ) {
-            Text(text = stringResource(R.string.sort_alphabetic_button), fontSize = 10.sp, color = Color.Black)
+            Text(
+                text = stringResource(R.string.sort_alphabetic_button),
+                fontSize = 10.sp,
+                color = Color.Black
+            )
         }
     }
 }
 
 @Composable
-private fun ElmScaffoldContext<AddressesContext, AddressesState>.OtherAddressesItem(count: Int, modifier: Modifier = Modifier) {
+private fun ElmScaffoldContext<AddressesContext, AddressesState>.OtherAddressesItem(
+    count: Int,
+    modifier: Modifier = Modifier
+) {
     Text(
         text = stringResource(R.string.addresses_more, count),
         color = Color.Black,

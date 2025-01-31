@@ -1,5 +1,6 @@
 package ru.relabs.kurjer.presentation.host
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
@@ -234,6 +235,7 @@ class HostActivity : AppCompatActivity(), IFragmentHolder {
         return false
     }
 
+    @SuppressLint("ObsoleteSdkInt")
     private fun checkUpdateRequirements(url: Uri) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (!packageManager.canRequestPackageInstalls()) {
@@ -384,7 +386,7 @@ class HostActivity : AppCompatActivity(), IFragmentHolder {
         hideKeyboard()
     }
 
-    fun updateAppBar(settings: AppBarSettings) {
+    private fun updateAppBar(settings: AppBarSettings) {
         uiScope.sendMessage(controller, HostMessages.msgUpdateAppBar(settings))
     }
 

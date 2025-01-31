@@ -39,7 +39,7 @@ class MockedLocationWatcher(
         }
     }
 
-    fun hasAppPermission(context: Context, app: String, permission: String): Boolean {
+    private fun hasAppPermission(context: Context, app: String, permission: String): Boolean {
         return try {
             context.packageManager.getPackageInfo(app, PackageManager.GET_PERMISSIONS)?.requestedPermissions?.contains(permission) ?: false
         } catch (e: NameNotFoundException) {

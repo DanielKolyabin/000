@@ -98,16 +98,16 @@ class DeliveryRepository(
             user to r.token
         }
 
-    suspend fun login(token: String): EitherE<Pair<User, String>> = anonymousRequest {
-        val r = deliveryApi.loginByToken(
-            token,
-            deviceIdProvider.getOrGenerateDeviceUUID().id,
-            currentTime()
-        )
-        val user = UserMapper.fromRaw(r.user)
-
-        user to token
-    }
+//    suspend fun login(token: String): EitherE<Pair<User, String>> = anonymousRequest {
+//        val r = deliveryApi.loginByToken(
+//            token,
+//            deviceIdProvider.getOrGenerateDeviceUUID().id,
+//            currentTime()
+//        )
+//        val user = UserMapper.fromRaw(r.user)
+//
+//        user to token
+//    }
 
     suspend fun getTasks(): EitherE<List<Task>> = authenticatedRequest { token ->
         val deviceId = deviceIdProvider.getOrGenerateDeviceUUID()

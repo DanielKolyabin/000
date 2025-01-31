@@ -37,7 +37,6 @@ object HostEffects {
                     when (val result = FirebaseMessaging.getInstance().getFirebaseToken()) {
                         is Right -> c.repository.updatePushToken(FirebaseToken(result.value))
                         is Left -> FirebaseCrashlytics.getInstance().log("Can't get firebase token")
-                        else -> {}
                     }
                 }
             } else {
@@ -125,20 +124,18 @@ object HostEffects {
                         c.showErrorDialog(R.string.update_install_error)
                     }
                 }
-
-                else -> {}
             }
         }
         messages.send(HostMessages.msgLoadProgress(null))
     }
 
-    fun effectInstallUpdate(file: File): HostEffect = { c, s ->
+    private fun effectInstallUpdate(file: File): HostEffect = { c, s ->
         withContext(Dispatchers.Main) {
             c.installUpdate(file)
         }
     }
 
-    suspend fun checkFeature(check: FeatureChecker): Boolean {
+    private suspend fun checkFeature(check: FeatureChecker): Boolean {
         if (!check.isFeatureEnabled()) {
             withContext(Dispatchers.Main) {
                 check.requestFeature()
@@ -175,7 +172,8 @@ object HostEffects {
     }
 
     private fun isUpdateRequired(state: HostState): Boolean =
-        state.appUpdates == null || ((state.appUpdates.required?.version ?: 0) > BuildConfig.VERSION_CODE && !state.isUpdateLoadingFailed)
+        state.appUpdates == null || ((state.appUpdates.required?.version
+            ?: 0) > BuildConfig.VERSION_CODE && !state.isUpdateLoadingFailed)
 
     fun effectPauseStart(type: PauseType): HostEffect = { c, s ->
         messages.send(HostMessages.msgAddLoaders(1))
