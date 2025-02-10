@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import ru.relabs.kurjer.data.models.common.DomainException
 import ru.relabs.kurjer.domain.storage.CurrentUserStorage
 import ru.relabs.kurjer.services.ReportService
+import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.Left
 import ru.relabs.kurjer.utils.Right
 import ru.relabs.kurjer.utils.currentTimestamp
@@ -92,7 +93,7 @@ class PauseRepository(
         }
     }
 
-   fun getStartTimes(): Pair<Long, Long> =
+    fun getStartTimes(): Pair<Long, Long> =
         sharedPreferences.getLong(LUNCH_LAST_START_TIME_KEY, 0) to sharedPreferences.getLong(LOAD_LAST_START_TIME_KEY, 0)
 
     fun getEndTimes(): Pair<Long, Long> =
@@ -196,7 +197,7 @@ class PauseRepository(
             FirebaseCrashlytics.getInstance()
                 .log("Pause started while paused ${userStorage.getCurrentUserLogin()}, withNotify: $withNotify")
         }
-
+        CustomLog.writeToFile("Pause started")
         val currentTime = currentTimestamp()
 
         val pauseTime = time ?: currentTime
@@ -217,6 +218,7 @@ class PauseRepository(
             FirebaseCrashlytics.getInstance()
                 .log("Pause stopped while not paused ${userStorage.getCurrentUserLogin()}, withNotify: $withNotify")
         }
+        CustomLog.writeToFile("Pause stopped")
 
         val type = type ?: getActivePauseType() ?: return
 

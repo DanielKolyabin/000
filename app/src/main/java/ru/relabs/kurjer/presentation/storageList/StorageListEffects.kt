@@ -1,17 +1,24 @@
 package ru.relabs.kurjer.presentation.storageList
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.relabs.kurjer.domain.models.TaskId
 import ru.relabs.kurjer.presentation.RootScreen
 
 object StorageListEffects {
-    fun effectLoadTasks(taskIds: List<TaskId>): StorageListEffect = { c, s ->
-        messages.send(StorageListMessages.msgAddLoaders(1))
-        val tasks = c.taskUseCase.getTasksByIds(taskIds)
-            .map { StorageListState.TaskWrapper(it, c.storageReportUseCase.isReportActuallyRequired(it)) }
-        messages.send(StorageListMessages.msgTasksLoaded(tasks))
-        messages.send(StorageListMessages.msgAddLoaders(-1))
+
+    fun effectCollectTasks(taskIds: List<TaskId>): StorageListEffect = { c, s ->
+        coroutineScope {
+            launch {
+                c.taskUseCase.watchTasks(taskIds).map { list ->
+                    list.map { StorageListState.TaskWrapper(it, c.storageReportUseCase.isReportActuallyRequired(it)) }
+                }
+                    .collect { messages.send(StorageListMessages.msgTasksLoaded(it)) }
+            }
+        }
     }
 
     fun effectNavigateBack(): StorageListEffect = { c, s ->

@@ -1,6 +1,14 @@
 package ru.relabs.kurjer.presentation.addresses
 
-import ru.relabs.kurjer.domain.models.*
+import ru.relabs.kurjer.domain.models.Address
+import ru.relabs.kurjer.domain.models.Task
+import ru.relabs.kurjer.domain.models.TaskId
+import ru.relabs.kurjer.domain.models.TaskItem
+import ru.relabs.kurjer.domain.models.TaskItemId
+import ru.relabs.kurjer.domain.models.TaskItemState
+import ru.relabs.kurjer.domain.models.address
+import ru.relabs.kurjer.domain.models.id
+import ru.relabs.kurjer.domain.models.state
 import ru.relabs.kurjer.presentation.base.tea.msgEffect
 import ru.relabs.kurjer.presentation.base.tea.msgEffects
 import ru.relabs.kurjer.presentation.base.tea.msgState
@@ -15,7 +23,7 @@ object AddressesMessages {
         { it },
         {
             listOf(
-                AddressesEffects.effectLoadTasks(taskIds),
+                AddressesEffects.effectCollectTasks(taskIds),
                 AddressesEffects.effectLaunchEventConsumer()
             )
         }

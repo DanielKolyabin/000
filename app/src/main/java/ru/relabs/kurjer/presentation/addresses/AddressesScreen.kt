@@ -51,6 +51,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.joda.time.DateTime
 import ru.relabs.kurjer.R
 import ru.relabs.kurjer.domain.models.Task
 import ru.relabs.kurjer.domain.models.TaskDeliveryType
@@ -76,6 +77,7 @@ import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorTextDisable
 import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorYellow
 import ru.relabs.kurjer.presentation.base.compose.common.themes.sansSerifMedium
 import ru.relabs.kurjer.presentation.base.tea.ElmController
+import ru.relabs.kurjer.uiOld.helpers.formated
 
 @Composable
 fun AddressesScreen(controller: ElmController<AddressesContext, AddressesState>) =
@@ -407,16 +409,32 @@ private fun ElmScaffoldContext<AddressesContext, AddressesState>.SearchItem(modi
 
 @Composable
 private fun ElmScaffoldContext<AddressesContext, AddressesState>.StorageItem(modifier: Modifier = Modifier) {
+    val allStoragesClosedToday by watchAsState { state ->
+        state.tasks.map { it.storage }.all {
+            it.closes.lastOrNull()?.closeDate?.formated() == DateTime.now().toDate().formated()
+        }
+    }
     Button(
         onClick = { sendMessage(AddressesMessages.msgStorageClicked()) },
         shape = RoundedCornerShape(2.dp),
-        colors = ButtonDefaults.buttonColors(backgroundColor = ColorYellow),
+        colors = ButtonDefaults.buttonColors(
+            backgroundColor = if (allStoragesClosedToday)
+                ColorButtonLight
+            else
+                ColorYellow
+        ),
         modifier = modifier
             .fillMaxWidth()
             .height(54.dp)
             .padding(horizontal = 8.dp, vertical = 5.dp)
     ) {
-        Text(text = stringResource(R.string.btn_storage_check).uppercase(), color = Color.Black)
+        Text(
+            text = stringResource(R.string.btn_storage_check).uppercase(),
+            color = if (allStoragesClosedToday)
+                Color.Black.copy(alpha = 0.4f)
+            else
+                Color.Black
+        )
     }
 }
 

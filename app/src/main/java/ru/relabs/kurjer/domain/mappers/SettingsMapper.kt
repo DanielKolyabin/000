@@ -10,6 +10,8 @@ object SettingsMapper {
         isPhotoRadiusRequired = !raw.radius.photoAnyDistance,
 //        isCloseRadiusRequired = false,
 //        isPhotoRadiusRequired = false,
+//        isStorageCloseRadiusRequired = false,
+//        isStoragePhotoRadiusRequired = false,
         isStorageCloseRadiusRequired = !raw.radius.storageCloseAnyDistance,
         isStoragePhotoRadiusRequired = !raw.radius.storagePhotoAnyDistance,
         gpsRefreshTimes = GpsRefreshTimes(

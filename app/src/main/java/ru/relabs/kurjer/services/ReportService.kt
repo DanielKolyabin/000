@@ -33,9 +33,11 @@ import ru.relabs.kurjer.domain.controllers.ServiceEvent
 import ru.relabs.kurjer.domain.controllers.ServiceEventController
 import ru.relabs.kurjer.domain.controllers.TaskEvent
 import ru.relabs.kurjer.domain.controllers.TaskEventController
+import ru.relabs.kurjer.domain.providers.LocationProvider
 import ru.relabs.kurjer.domain.repositories.DeliveryRepository
 import ru.relabs.kurjer.domain.repositories.QueryRepository
 import ru.relabs.kurjer.domain.repositories.StorageRepository
+import ru.relabs.kurjer.domain.storage.CurrentUserStorage
 import ru.relabs.kurjer.domain.useCases.TaskUseCase
 import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.Either
@@ -58,6 +60,8 @@ class ReportService : Service(), KoinComponent {
     private val taskEventController: TaskEventController by inject()
     private val serviceEventController: ServiceEventController by inject()
     private val storageRepository: StorageRepository by inject()
+    private val userStorage: CurrentUserStorage by inject()
+    private val locationProvider: LocationProvider by inject()
 
     private val scope = CoroutineScope(Dispatchers.Default)
 
@@ -117,10 +121,16 @@ class ReportService : Service(), KoinComponent {
 
                         storageReportQuery != null -> {
                             when (val r = sendStorageReportQuery(storageReportQuery)) {
-                                is Left -> r.value.log()
+                                is Left -> {
+                                    CustomLog.writeToFile("Tried to sent storage report")
+                                    r.value.log()
+                                }
+
                                 is Right -> {
                                     isTaskSended = true
                                     storageRepository.removeStorageReportQuery(storageReportQuery)
+                                    CustomLog.writeToFile("Send storage report")
+                                    CustomLog.writeToFile("User: ${userStorage.getCurrentUserLogin()}, Task id = ${storageReportQuery.taskId}, storage report id = ${storageReportQuery.storageReportId}")
                                     if (!storageRepository.isReportHasQuery(storageReportQuery.storageReportId) &&
                                         storageRepository.withClose(storageReportQuery.storageReportId)
                                     ) {
@@ -133,10 +143,27 @@ class ReportService : Service(), KoinComponent {
 
                         reportQuery != null -> {
                             when (val r = sendReportQuery(reportQuery)) {
-                                is Left -> r.value.log()
+                                is Left -> {
+                                    CustomLog.writeToFile("Tried to sent report")
+                                    CustomLog.writeToFile(
+                                        "User: ${userStorage.getCurrentUserLogin()}  " +
+                                                "Task id = ${reportQuery.taskId}, " +
+                                                "task item id = ${reportQuery.taskItemId}, GPS =${reportQuery.gps.lat} ${reportQuery.gps.long} ${reportQuery.gps.time}, " +
+                                                "radiusRequired = ${reportQuery.radiusRequired}, allowed distance = ${reportQuery.allowedDistance}, distance = ${reportQuery.closeDistance}"
+                                    )
+                                    r.value.log()
+                                }
+
                                 is Right -> {
                                     isTaskSended = true
                                     queryRepository.removeReport(reportQuery)
+                                    CustomLog.writeToFile("Send report")
+                                    CustomLog.writeToFile(
+                                        "User: ${userStorage.getCurrentUserLogin()}  " +
+                                                "Task id = ${reportQuery.taskId}, " +
+                                                "task item id = ${reportQuery.taskItemId}, GPS =${reportQuery.gps.lat} ${reportQuery.gps.long} ${reportQuery.gps.time}, " +
+                                                "radiusRequired = ${reportQuery.radiusRequired}, allowed distance = ${reportQuery.allowedDistance}, distance = ${reportQuery.closeDistance}"
+                                    )
                                 }
                             }
                         }

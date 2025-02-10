@@ -335,7 +335,7 @@ class DeliveryRepository(
                 .build()
             val client = networkClient.newCall(request).execute()
             if (client.code != 200) {
-                throw Exception("Wrong response code.")
+                throw Exception("Wrong response code. Code: ${client.code}. Body: ${client.body}. Message: ${client.message}")
             }
         }
 

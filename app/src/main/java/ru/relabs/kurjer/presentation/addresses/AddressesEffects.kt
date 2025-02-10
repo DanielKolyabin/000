@@ -26,13 +26,10 @@ import ru.relabs.kurjer.uiOld.fragments.YandexMapFragment
  */
 object AddressesEffects {
 
-    fun effectLoadTasks(taskIds: List<TaskId>): AddressesEffect = { c, s ->
-        messages.send(AddressesMessages.msgAddLoaders(1))
-        val tasks = taskIds.mapNotNull {
-            c.taskRepository.getTask(it)
+    fun effectCollectTasks(taskIds: List<TaskId>): AddressesEffect = { c, s ->
+        coroutineScope {
+            launch { c.taskRepository.watchTasks(taskIds).collect { messages.send(AddressesMessages.msgTasksLoaded(it)) } }
         }
-        messages.send(AddressesMessages.msgTasksLoaded(tasks))
-        messages.send(AddressesMessages.msgAddLoaders(-1))
     }
 
     fun effectNavigateBack(stopTimer: Boolean = false, exits: Int): AddressesEffect = { c, s ->
