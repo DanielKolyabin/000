@@ -12,7 +12,6 @@ import java.io.File
 
 fun File.checkedMkDirs(ctx: Context) {
     val perms = checkStoragePermissions(ctx)
-    CustomLog.writeToFile("create dirs permissions: $perms")
     if (perms) {
         mkdirs()
     }
@@ -20,7 +19,6 @@ fun File.checkedMkDirs(ctx: Context) {
 
 fun File.checkedCreateFile(ctx: Context) {
     val perms = checkStoragePermissions(ctx)
-    CustomLog.writeToFile("create file permissions: $perms")
     if (perms) {
         createNewFile()
     }

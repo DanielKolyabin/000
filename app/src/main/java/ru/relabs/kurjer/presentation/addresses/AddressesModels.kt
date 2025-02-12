@@ -16,7 +16,6 @@ import ru.relabs.kurjer.domain.repositories.TaskRepository
 import ru.relabs.kurjer.domain.useCases.StorageReportUseCase
 import ru.relabs.kurjer.presentation.base.tea.ElmEffect
 import ru.relabs.kurjer.presentation.base.tea.ElmMessage
-import ru.relabs.kurjer.presentation.base.tea.ElmRender
 import ru.relabs.kurjer.presentation.base.tea.ErrorContext
 import ru.relabs.kurjer.presentation.base.tea.ErrorContextImpl
 import ru.relabs.kurjer.presentation.base.tea.RouterContext
@@ -49,6 +48,7 @@ data class AddressesState(
             }
             return allTaskItemsCount - filteredTaskItemsCount
         }
+
     private fun getSortedTasks(tasks: List<Task>, sorting: AddressesSortingMethod, searchFilter: String): List<AddressesItem> {
         if (tasks.isEmpty()) {
             return emptyList()
@@ -86,6 +86,7 @@ data class AddressesState(
             }.toMap().flatMap {
                 it.value
             }
+
             AddressesSortingMethod.ALPHABETIC -> taskItems.sortedWith(compareBy<Pair<Task, TaskItem>> { it.second.address.city }
                 .thenBy { it.second.address.street }
                 .thenBy { it.second.address.house }
@@ -133,7 +134,6 @@ class AddressesContext(val errorContext: ErrorContextImpl = ErrorContextImpl()) 
 
 typealias AddressesMessage = ElmMessage<AddressesContext, AddressesState>
 typealias AddressesEffect = ElmEffect<AddressesContext, AddressesState>
-typealias AddressesRender = ElmRender<AddressesState>
 
 enum class AddressesSortingMethod {
     STANDARD, ALPHABETIC

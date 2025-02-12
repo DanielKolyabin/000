@@ -56,6 +56,7 @@ import ru.relabs.kurjer.domain.providers.PathsProvider
 import ru.relabs.kurjer.domain.storage.AuthTokenStorage
 import ru.relabs.kurjer.domain.storage.CurrentUserStorage
 import ru.relabs.kurjer.domain.storage.SavedUserStorage
+import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.Either
 import ru.relabs.kurjer.utils.ImageUtils
 import ru.relabs.kurjer.utils.Left
@@ -380,9 +381,11 @@ class DeliveryRepository(
                 Right(block())
             } catch (e: CancellationException) {
                 debug("CancellationException $e")
+                CustomLog.writeToFile(CustomLog.getStacktraceAsString(e))
                 Left(DomainException.CanceledException)
             } catch (e: HttpException) {
                 debug("HttpException $e")
+                CustomLog.writeToFile(CustomLog.getStacktraceAsString(e))
                 if (e.code() == 401) {
                     Left(DomainException.ApiException(ApiError(401, "Unauthorized", null)))
                 } else {
@@ -390,6 +393,7 @@ class DeliveryRepository(
                 }
             } catch (e: Exception) {
                 debug("UnknownException $e")
+                CustomLog.writeToFile("UnknownException ${e.message}")
                 Left(DomainException.UnknownException)
             }
         }

@@ -8,7 +8,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.joda.time.DateTime
-import org.joda.time.LocalDateTime
 import ru.relabs.kurjer.domain.models.GPSCoordinatesModel
 import ru.relabs.kurjer.domain.models.StorageClosure
 import ru.relabs.kurjer.domain.models.StorageId
@@ -46,6 +45,8 @@ class StorageReportUseCase(
     private val tokenStorage: AuthTokenStorage,
     private val taskRepository: TaskRepository
 ) {
+    private val taskCloseTimeLimit: Long = 60 * 30 * 1000
+
     suspend fun getOpenedByStorageIdWithTaskIds(storageId: StorageId, taskIds: List<TaskId>): List<StorageReport>? =
         storageRepository.getOpenedByStorageIdWithTaskIds(storageId, taskIds)
 
@@ -173,22 +174,21 @@ class StorageReportUseCase(
         else -> GPSCoordinatesModel(location.latitude, location.longitude, Date(location.time))
     }
 
-    suspend fun isReportActuallyRequired(task: Task): Boolean {
+    suspend fun isStorageReportActuallyRequired(task: Task): Boolean {
         val dbTask = taskRepository.getTask(task.id) ?: return false
         if (dbTask.deliveryType == TaskDeliveryType.Firm) return false
 
         val storageCloses = dbTask.storage.closes.sortedByDescending { it.closeDate }
+
         val isStorageCloseNotExist =
-            storageCloses.isEmpty() || storageCloses.first().closeDate < settingsRepository.closeLimit
-        val isStorageCloseOptional =
-            dbTask.items.any { it is TaskItem.Common && it.closeTime != null && it.closeTime > settingsRepository.closeLimit }
-                    && dbTask.storage.requirementsUpdateDate > settingsRepository.closeLimit
-        val taskItemClosedToday =
+            storageCloses.isEmpty() || Date() > DateTime(storageCloses.first().closeDate).withTime(3, 0, 0, 0).plusDays(1).toDate()
+        val isStorageCloseOptional = dbTask.storage.requirementsUpdateDate > settingsRepository.closeLimit
+        val taskItemClosedInTimeLimit =
             dbTask.items.any {
                 it is TaskItem.Common
-                        && it.closeTime != null && DateTime(it.closeTime).dayOfYear == LocalDateTime.now().dayOfYear
+                        && it.closeTime != null && ((Date().time - it.closeTime.time) <= taskCloseTimeLimit)
             }
-        return if (isStorageCloseOptional || taskItemClosedToday) {
+        return if (isStorageCloseOptional || taskItemClosedInTimeLimit) {
             false
         } else {
             dbTask.storageCloseFirstRequired && isStorageCloseNotExist

@@ -40,9 +40,6 @@ fun StorageListScreen(controller: ElmController<StorageListContext, StorageListS
     ElmScaffold(controller) {
         val isLoading by watchAsState { it.loaders > 0 }
         val storageWithTasksList by watchAsState { it.storageWithTasksList }
-        LaunchedEffect(storageWithTasksList) {
-            Timber.tag("zxc").d("$storageWithTasksList")
-        }
         AppBarLoadableContainer(
             isLoading = isLoading,
             painterId = R.drawable.ic_back_new,

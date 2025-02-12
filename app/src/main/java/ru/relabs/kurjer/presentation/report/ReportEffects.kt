@@ -532,7 +532,7 @@ object ReportEffects {
                         })"
                     )
 
-                    if (c.storageReportUseCase.isReportActuallyRequired(selected.task)) {
+                    if (c.storageReportUseCase.isStorageReportActuallyRequired(selected.task)) {
                         withContext(Dispatchers.Main) {
                             c.showCloseError(
                                 R.string.storage_not_closed_error,

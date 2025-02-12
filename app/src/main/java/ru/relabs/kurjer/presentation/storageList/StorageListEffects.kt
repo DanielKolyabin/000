@@ -14,7 +14,7 @@ object StorageListEffects {
         coroutineScope {
             launch {
                 c.taskUseCase.watchTasks(taskIds).map { list ->
-                    list.map { StorageListState.TaskWrapper(it, c.storageReportUseCase.isReportActuallyRequired(it)) }
+                    list.map { StorageListState.TaskWrapper(it, c.storageReportUseCase.isStorageReportActuallyRequired(it)) }
                 }
                     .collect { messages.send(StorageListMessages.msgTasksLoaded(it)) }
             }

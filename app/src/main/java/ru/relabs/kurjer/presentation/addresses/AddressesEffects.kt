@@ -45,7 +45,7 @@ object AddressesEffects {
 
     fun effectNavigateReport(task: Task, item: TaskItem): AddressesEffect = f@{ c, s ->
 
-        if (c.storageReportUseCase.isReportActuallyRequired(task)) {
+        if (c.storageReportUseCase.isStorageReportActuallyRequired(task)) {
             c.showStorageError()
             return@f
         }
