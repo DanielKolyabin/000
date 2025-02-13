@@ -128,6 +128,15 @@ object StorageReportEffects {
                     val locationNotValid =
                         location == null || Date(location.time).isLocationExpired()
 
+                    CustomLog.writeToFile(
+                        "Validate photo radius (valid: ${!locationNotValid}): " +
+                                "${location?.latitude}, ${location?.longitude}, ${location?.time}, " +
+                                "photoRadiusRequired: ${c.settingsRepository.isPhotoRadiusRequired}, " +
+                                "allowedDistance: ${storage.closeDistance}, " +
+                                "distance: $distance, " +
+                                "storage id: ${storage.id}"
+                    )
+
                     if (locationNotValid && withLocationLoading) {
                         coroutineScope {
                             messages.send(StorageReportMessages.msgAddLoaders(1))

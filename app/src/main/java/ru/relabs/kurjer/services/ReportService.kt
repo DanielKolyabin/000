@@ -130,7 +130,6 @@ class ReportService : Service(), KoinComponent {
                                     isTaskSended = true
                                     storageRepository.removeStorageReportQuery(storageReportQuery)
                                     CustomLog.writeToFile("Send storage report")
-                                    CustomLog.writeToFile("User: ${userStorage.getCurrentUserLogin()}, Task id = ${storageReportQuery.taskId}, storage report id = ${storageReportQuery.storageReportId}")
                                     if (!storageRepository.isReportHasQuery(storageReportQuery.storageReportId) &&
                                         storageRepository.withClose(storageReportQuery.storageReportId)
                                     ) {
@@ -148,7 +147,7 @@ class ReportService : Service(), KoinComponent {
                                     CustomLog.writeToFile(
                                         "User: ${userStorage.getCurrentUserLogin()}  " +
                                                 "Task id = ${reportQuery.taskId}, " +
-                                                "task item id = ${reportQuery.taskItemId}, GPS =${reportQuery.gps.lat} ${reportQuery.gps.long} ${reportQuery.gps.time}, " +
+                                                "task item id = ${reportQuery.taskItemId}, GPS = ${reportQuery.gps.lat} ${reportQuery.gps.long} ${reportQuery.gps.time}, " +
                                                 "radiusRequired = ${reportQuery.radiusRequired}, allowed distance = ${reportQuery.allowedDistance}, distance = ${reportQuery.closeDistance}"
                                     )
                                     r.value.log()
@@ -161,7 +160,7 @@ class ReportService : Service(), KoinComponent {
                                     CustomLog.writeToFile(
                                         "User: ${userStorage.getCurrentUserLogin()}  " +
                                                 "Task id = ${reportQuery.taskId}, " +
-                                                "task item id = ${reportQuery.taskItemId}, GPS =${reportQuery.gps.lat} ${reportQuery.gps.long} ${reportQuery.gps.time}, " +
+                                                "task item id = ${reportQuery.taskItemId}, GPS = ${reportQuery.gps.lat} ${reportQuery.gps.long} ${reportQuery.gps.time}, " +
                                                 "radiusRequired = ${reportQuery.radiusRequired}, allowed distance = ${reportQuery.allowedDistance}, distance = ${reportQuery.closeDistance}"
                                     )
                                 }

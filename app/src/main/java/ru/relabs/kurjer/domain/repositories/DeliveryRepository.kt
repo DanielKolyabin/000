@@ -81,7 +81,7 @@ class DeliveryRepository(
     private val storageRepository: StorageRepository,
     private val queryRepository: QueryRepository,
     private val savedUserStorage: SavedUserStorage,
-    private val connectivityProvider: ConnectivityProvider
+    private val connectivityProvider: ConnectivityProvider,
 ) {
     private var availableFirmRejectReasons: List<String> = listOf()
     fun isAuthenticated(): Boolean = authTokenStorage.getToken() != null
@@ -187,6 +187,10 @@ class DeliveryRepository(
                     e.fillInStackTrace().log()
                 }
             }
+
+            CustomLog.writeToFile("User: ${currentUserStorage.getCurrentUserLogin()}, Task id = ${item.taskId}," +
+                    " storage id = report.storageId.id, GPS = ${report.gps.lat} ${report.gps.long} ${report.gps.time}, " +
+                    "deviceCloseAnyDistance = ${report.closeData?.deviceCloseAnyDistance}, allowed distance = ${report.closeData?.deviceAllowedDistance}, distance = ${report.closeData?.deviceRadius}")
 
             if (report.closeData != null) {
                 val reportObject = StorageReportRequest(
