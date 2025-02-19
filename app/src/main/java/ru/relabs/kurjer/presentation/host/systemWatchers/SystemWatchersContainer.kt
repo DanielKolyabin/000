@@ -6,6 +6,7 @@ import ru.relabs.kurjer.presentation.host.featureCheckers.GPSFeatureChecker
 import ru.relabs.kurjer.presentation.host.featureCheckers.MockedLocationChecker
 import ru.relabs.kurjer.presentation.host.featureCheckers.NetworkFeatureChecker
 import ru.relabs.kurjer.presentation.host.featureCheckers.SimExistenceChecker
+import ru.relabs.kurjer.presentation.host.featureCheckers.VpnFeatureChecker
 
 class SystemWatchersContainer(
     activity: Activity,
@@ -13,20 +14,23 @@ class SystemWatchersContainer(
     gpsFeatureChecker: GPSFeatureChecker,
     mockedLocationChecker: MockedLocationChecker,
     simFeatureChecker: SimExistenceChecker,
-    externalStorageFC: ExternalStoragePermissionFC
+    externalStorageFC: ExternalStoragePermissionFC,
+    vpnFeatureChecker: VpnFeatureChecker
 ) {
     private val gps = GPSSystemWatcher(activity, gpsFeatureChecker)
     private val network = NetworkSystemWatcher(activity, networkFeatureChecker)
     private val sim = SimExistenceWatcher(activity, simFeatureChecker)
     val mockedLocation = MockedLocationWatcher(activity, mockedLocationChecker)
-    private val externalStorage = ExternalStoragePermissionWatcher(activity, externalStorageFC).apply {  }
+    private val externalStorage = ExternalStoragePermissionWatcher(activity, externalStorageFC).apply { }
+    private val vpn = VpnSystemWatcher(activity, vpnFeatureChecker)
 
     private val allWatchers = listOf(
         gps,
         network,
         mockedLocation,
         sim,
-        externalStorage
+        externalStorage,
+        vpn
     )
 
     fun onPause() {

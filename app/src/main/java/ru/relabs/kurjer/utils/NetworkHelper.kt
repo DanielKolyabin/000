@@ -4,6 +4,7 @@ import android.content.Context
 import android.location.LocationManager
 import android.location.LocationManager.GPS_PROVIDER
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.provider.Settings
@@ -77,5 +78,13 @@ object NetworkHelper {
         } else {
             manager.simState == TelephonyManager.SIM_STATE_READY
         }
+    }
+
+    fun isVpnActive(context: Context?): Boolean {
+        context ?: return false
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
     }
 }

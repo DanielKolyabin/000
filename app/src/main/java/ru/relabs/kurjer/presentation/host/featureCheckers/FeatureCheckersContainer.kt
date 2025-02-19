@@ -19,9 +19,10 @@ class FeatureCheckersContainer(
     val mockLocation = MockedLocationChecker(a, locationProvider, scope)
     val sim = SimExistenceChecker(a)
     val externalStorage = ExternalStoragePermissionFC(a)
+    val vpn = VpnFeatureChecker(a)
 
     private val allFeatures: List<FeatureChecker>
-        get() = listOf(gps, network, xiaomiPermissions, permissions, time, mockLocation, externalStorage)
+        get() = listOf(gps, network, xiaomiPermissions, permissions, time, mockLocation, externalStorage, vpn)
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         allFeatures.forEach {

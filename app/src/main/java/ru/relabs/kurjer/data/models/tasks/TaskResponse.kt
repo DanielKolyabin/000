@@ -7,7 +7,7 @@ import java.util.*
  * Created by ProOrange on 05.09.2018.
  */
 
-data class TaskResponse(
+data class  TaskResponse(
     @SerializedName("id") val id: Int,
     @SerializedName("name") val name: String,
     @SerializedName("edition") val edition: Int,
