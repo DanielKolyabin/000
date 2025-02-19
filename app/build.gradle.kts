@@ -25,7 +25,7 @@ android {
         applicationId = "abix.kurjer"
         minSdk = 26
         targetSdk = 33
-        versionCode = 292
+        versionCode = 293
         versionName = "$versionCode"
         buildConfigField("Boolean", "FEATURE_PHOTO_RADIUS", "true")
     }

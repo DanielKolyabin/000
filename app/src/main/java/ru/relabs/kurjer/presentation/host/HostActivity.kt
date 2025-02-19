@@ -93,7 +93,8 @@ class HostActivity : AppCompatActivity(), IFragmentHolder {
         featureCheckersContainer.gps,
         featureCheckersContainer.mockLocation,
         featureCheckersContainer.sim,
-        featureCheckersContainer.externalStorage
+        featureCheckersContainer.externalStorage,
+        featureCheckersContainer.vpn
     )
 
     private var taskUpdateRequiredDialogShowed: Boolean = false
