@@ -27,6 +27,7 @@ import ru.relabs.kurjer.domain.repositories.SettingsRepository
 import ru.relabs.kurjer.domain.repositories.StorageRepository
 import ru.relabs.kurjer.domain.repositories.TaskRepository
 import ru.relabs.kurjer.domain.storage.AuthTokenStorage
+import ru.relabs.kurjer.domain.storage.CurrentUserStorage
 import ru.relabs.kurjer.presentation.storageReport.StoragePhotoWithUri
 import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.awaitFirst
@@ -43,7 +44,8 @@ class StorageReportUseCase(
     private val locationProvider: LocationProvider,
     private val settingsRepository: SettingsRepository,
     private val tokenStorage: AuthTokenStorage,
-    private val taskRepository: TaskRepository
+    private val taskRepository: TaskRepository,
+    private val currentUserStorage: CurrentUserStorage
 ) {
     private val taskCloseTimeLimit: Long = 60 * 30 * 1000
 
@@ -147,10 +149,15 @@ class StorageReportUseCase(
                 storage.photoRequired
             )
         )
+
         if (withClose) {
             val tasks = taskRepository.getTasksByIds(report.taskIds)
             storageRepository.updateReport(updatedReport, true)
             updatedReport.taskIds.forEach { taskId ->
+                CustomLog.writeToFile("Storage report saved to database")
+                CustomLog.writeToFile("User: ${currentUserStorage.getCurrentUserLogin()}, Task id = ${taskId}," +
+                        " storage id = report.storageId.id, GPS = ${report.gps.lat} ${report.gps.long} ${report.gps.time}, " +
+                        "deviceCloseAnyDistance = ${report.closeData?.deviceCloseAnyDistance}, allowed distance = ${report.closeData?.deviceAllowedDistance}, distance = ${report.closeData?.deviceRadius}")
                 storageRepository.createReportRequest(report.id, taskId, tokenStorage.getToken() ?: "")
                 val storageClose = StorageClosure(taskId, storage.id, Date())
                 val task = tasks.single { it.id == taskId }

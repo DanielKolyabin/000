@@ -220,7 +220,8 @@ val useCasesModule = module {
             queryRepository = get(),
             get<AuthTokenStorage>(),
             get<SettingsRepository>(),
-            get<TaskEventController>()
+            get<TaskEventController>(),
+            userStorage = get()
         )
     }
     single {
@@ -236,7 +237,8 @@ val useCasesModule = module {
             get<LocationProvider>(),
             get<SettingsRepository>(),
             get<AuthTokenStorage>(),
-            get<TaskRepository>()
+            get<TaskRepository>(),
+            currentUserStorage = get()
         )
     }
     factory {

@@ -18,6 +18,8 @@ import ru.relabs.kurjer.domain.repositories.QueryRepository
 import ru.relabs.kurjer.domain.repositories.SettingsRepository
 import ru.relabs.kurjer.domain.repositories.TaskRepository
 import ru.relabs.kurjer.domain.storage.AuthTokenStorage
+import ru.relabs.kurjer.domain.storage.CurrentUserStorage
+import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.calculateDistance
 import java.util.Date
 import kotlin.math.roundToInt
@@ -27,7 +29,8 @@ class ReportUseCase(
     private val queryRepository: QueryRepository,
     private val tokenStorage: AuthTokenStorage,
     private val settingsRepository: SettingsRepository,
-    private val taskEventController: TaskEventController
+    private val taskEventController: TaskEventController,
+    private val userStorage: CurrentUserStorage
 ) {
 
     suspend fun createReport(
@@ -85,6 +88,13 @@ class ReportUseCase(
                 is TaskItem.Firm -> 2
             },
             isPhotoRequired = result?.isPhotoRequired ?: taskItem.needPhoto
+        )
+        CustomLog.writeToFile("Report saved to database")
+        CustomLog.writeToFile(
+            "User: ${userStorage.getCurrentUserLogin()}  " +
+                    "Task id = ${reportItem.taskId}, " +
+                    "task item id = ${reportItem.taskItemId}, GPS = ${reportItem.gps.lat} ${reportItem.gps.long} ${reportItem.gps.time}, " +
+                    "radiusRequired = ${reportItem.radiusRequired}, allowed distance = ${reportItem.allowedDistance}, distance = ${reportItem.closeDistance}"
         )
 
         queryRepository.createTaskItemReport(reportItem)
