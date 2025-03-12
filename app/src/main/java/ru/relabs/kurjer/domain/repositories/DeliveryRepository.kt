@@ -189,7 +189,7 @@ class DeliveryRepository(
             }
 
             CustomLog.writeToFile("User: ${currentUserStorage.getCurrentUserLogin()}, Task id = ${item.taskId}," +
-                    " storage id = report.storageId.id, GPS = ${report.gps.lat} ${report.gps.long} ${report.gps.time}, " +
+                    " storage id = ${report.storageId.id}, GPS = ${report.gps.lat} ${report.gps.long} ${report.gps.time}, " +
                     "deviceCloseAnyDistance = ${report.closeData?.deviceCloseAnyDistance}, allowed distance = ${report.closeData?.deviceAllowedDistance}, distance = ${report.closeData?.deviceRadius}")
 
             if (report.closeData != null) {
