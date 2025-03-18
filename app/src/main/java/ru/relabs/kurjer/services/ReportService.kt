@@ -10,7 +10,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
-import android.os.Bundle
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -23,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import ru.relabs.kurjer.AlertNotificationActivity
 import ru.relabs.kurjer.DeliveryApp
 import ru.relabs.kurjer.R
 import ru.relabs.kurjer.data.database.entities.ReportQueryItemEntity
@@ -50,7 +48,7 @@ import ru.relabs.kurjer.utils.log
 
 const val CHANNEL_ID = "notification_channel"
 const val CLOSE_SERVICE_TIMEOUT = 80 * 60 * 1000
-const val TIMELIMIT_NOTIFICATION_TIMEOUT = 30 * 60 * 1000
+const val TIMELIMIT_NOTIFICATION_TIMEOUT = 60 * 1000
 const val TASK_CHECK_DELAY = 10 * 60 * 1000
 
 class ReportService : Service(), KoinComponent {
@@ -184,7 +182,7 @@ class ReportService : Service(), KoinComponent {
 
                 updateNotificationText(isNetworkAvailable)
 
-                checkTimelimitJob()
+//                checkTimelimitJob()
                 updateActivityState()
                 delay(if (!isTaskSended) 5000 else 1000)
             }
@@ -207,27 +205,27 @@ class ReportService : Service(), KoinComponent {
     }
 
 
-    private fun checkTimelimitJob() {
-        val startTime = timelimitNotificationStartTime
-        startTime ?: return
-
-        if (System.currentTimeMillis() > startTime + TIMELIMIT_NOTIFICATION_TIMEOUT) {
-            scope.launch {
-                timelimitNotificationStartTime = null
-                if (!taskUseCase.isOpenedTasksExists()) {
-                    return@launch
-                }
-                withContext(Dispatchers.Main) {
-                    val intent = Intent(applicationContext, AlertNotificationActivity::class.java)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_TASK_ON_HOME)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    intent.addFlags(Intent.FLAG_FROM_BACKGROUND)
-                    startActivity(intent, Bundle())
-                }
-            }
-        }
-    }
+//    private fun checkTimelimitJob() {
+//        val startTime = timelimitNotificationStartTime
+//        startTime ?: return
+//
+//        if (System.currentTimeMillis() > startTime + TIMELIMIT_NOTIFICATION_TIMEOUT) {
+//            scope.launch {
+//                timelimitNotificationStartTime = null
+//                if (!taskUseCase.isOpenedTasksExists()) {
+//                    return@launch
+//                }
+//                withContext(Dispatchers.Main) {
+//                    val intent = Intent(applicationContext, AlertNotificationActivity::class.java)
+//                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+//                    intent.addFlags(Intent.FLAG_ACTIVITY_TASK_ON_HOME)
+//                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+//                    intent.addFlags(Intent.FLAG_FROM_BACKGROUND)
+//                    startActivity(intent, Bundle())
+//                }
+//            }
+//        }
+//    }
 
     fun startTaskClosingTimer(fromPause: Boolean = false) {
         pauseDisableJob?.cancel()

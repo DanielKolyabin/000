@@ -6,10 +6,14 @@ import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
-import androidx.appcompat.app.AppCompatActivity
 import android.view.Window
 import android.view.WindowManager
-import kotlinx.coroutines.*
+import androidx.appcompat.app.AppCompatActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import ru.relabs.kurjer.databinding.AlertActivityBinding
 import ru.relabs.kurjer.services.ReportService
 
@@ -60,12 +64,12 @@ class AlertNotificationActivity: AppCompatActivity() {
         onCanceled()
     }
 
-    fun onCanceled(){
+    private fun onCanceled(){
         disableNotification()
         ReportService.restartTaskClosingTimerSync()
     }
 
-    fun enableNotification(){
+    private fun enableNotification(){
         val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         v?.let {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -80,7 +84,7 @@ class AlertNotificationActivity: AppCompatActivity() {
 
     }
 
-    fun disableNotification(){
+    private fun disableNotification(){
         (getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)?.cancel()
         notificationMediaPlayer?.stop()
     }
