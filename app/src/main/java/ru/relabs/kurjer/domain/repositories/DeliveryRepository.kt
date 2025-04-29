@@ -112,11 +112,14 @@ class DeliveryRepository(
 
     suspend fun getTasks(): EitherE<List<Task>> = authenticatedRequest { token ->
         val deviceId = deviceIdProvider.getOrGenerateDeviceUUID()
+        CustomLog.writeToFile("Received tasks from server")
         deliveryApi.getTasks(
             token,
             currentTime()
         ).map {
-            TaskMapper.fromRaw(it, deviceId)
+            val task = TaskMapper.fromRaw(it, deviceId)
+            CustomLog.writeToFile("$task")
+            task
         }.filter {
             val completed = it.items.all { item -> item.state == TaskItemState.CLOSED }
             if (completed) {
@@ -188,9 +191,12 @@ class DeliveryRepository(
                 }
             }
 
-            CustomLog.writeToFile("User: ${currentUserStorage.getCurrentUserLogin()}, Task id = ${item.taskId}," +
-                    " storage id = ${report.storageId.id}, GPS = ${report.gps.lat} ${report.gps.long} ${report.gps.time}, " +
-                    "deviceCloseAnyDistance = ${report.closeData?.deviceCloseAnyDistance}, allowed distance = ${report.closeData?.deviceAllowedDistance}, distance = ${report.closeData?.deviceRadius}")
+            CustomLog.writeToFile(
+                "User: ${currentUserStorage.getCurrentUserLogin()}, Task id = ${item.taskId}," +
+                        " storage id = ${report.storageId.id}, GPS = ${report.gps.lat} ${report.gps.long} ${report.gps.time}, " +
+                        "deviceCloseAnyDistance = ${report.closeData?.deviceCloseAnyDistance}, allowed distance = ${report.closeData?.deviceAllowedDistance}, " +
+                        "distance = ${report.closeData?.deviceRadius}"
+            )
 
             if (report.closeData != null) {
                 val reportObject = StorageReportRequest(

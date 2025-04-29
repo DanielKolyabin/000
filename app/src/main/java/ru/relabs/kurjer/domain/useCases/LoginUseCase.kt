@@ -15,6 +15,7 @@ import ru.relabs.kurjer.domain.storage.AuthTokenStorage
 import ru.relabs.kurjer.domain.storage.CurrentUserStorage
 import ru.relabs.kurjer.domain.storage.SavedUserStorage
 import ru.relabs.kurjer.services.ReportService
+import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.fmap
 
 class LoginUseCase(
@@ -31,12 +32,14 @@ class LoginUseCase(
     fun isAutologinEnabled() = appPreferences.getUserAutologinEnabled()
 
     suspend fun autoLogin() {
+        CustomLog.writeToFile("Logged in by autologin")
         val currentLogin = currentUserStorage.getCurrentUserLogin() ?: return
         val currentToken = authTokenStorage.getToken() ?: return
         loginInternal(currentLogin, "", currentToken, true)
     }
 
     suspend fun loginOffline(login: UserLogin, password: String): LoginResult {
+        CustomLog.writeToFile("Logged in offline. User: ${login.login}")
         val savedCredentials = savedUserStorage.getCredentials() ?: return LoginResult.Error
         val savedToken = savedUserStorage.getToken() ?: return LoginResult.Error
         if (savedCredentials.login != login) return LoginResult.Error
@@ -54,6 +57,7 @@ class LoginUseCase(
     }
 
     private suspend fun loginInternal(login: UserLogin, password: String, token: String, auto: Boolean) = withContext(Dispatchers.IO) {
+        CustomLog.writeToFile("Logged in internal. User: ${login.login}")
         val lastUserLogin = savedUserStorage.getCredentials()?.login
         if (lastUserLogin != login) {
             taskRepository.clearTasks()
@@ -75,6 +79,7 @@ class LoginUseCase(
     }
 
     suspend fun logout() {
+        CustomLog.writeToFile("Logged out")
         appPreferences.setUserAutologinEnabled(false)
         authTokenStorage.resetToken()
         currentUserStorage.resetCurrentUserLogin()

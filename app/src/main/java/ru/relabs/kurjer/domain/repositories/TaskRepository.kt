@@ -36,6 +36,7 @@ import ru.relabs.kurjer.domain.models.needPhoto
 import ru.relabs.kurjer.domain.models.state
 import ru.relabs.kurjer.domain.models.toTaskState
 import ru.relabs.kurjer.domain.providers.PathsProvider
+import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.debug
 import java.util.Date
 
@@ -116,11 +117,13 @@ class TaskRepository(
                     openedTaskItems++
                 }
                 if (reportForThisTask != null) {
+                    CustomLog.writeToFile("Inserted new task item with state CLOSED. Task: ${task.id.id}, task item id: ${item.id.id}")
                     db.taskItemDao().insert(
                         DatabaseTaskItemMapper.toEntity(item)
                             .copy(state = TaskItemEntity.STATE_CLOSED)
                     )
                 } else {
+                    CustomLog.writeToFile("Inserted new task item with state CREATED. Task: ${task.id.id}, task item id: ${item.id.id}")
                     db.taskItemDao().insert(DatabaseTaskItemMapper.toEntity(item))
                 }
                 if (item is TaskItem.Common) {
@@ -185,9 +188,11 @@ class TaskRepository(
 
                     db.taskItemDao().insert(
                         if (reportForThisTask != null) {
+                            CustomLog.writeToFile("Merged new task item with state CLOSED. Task: ${task.id.id}, task item id: ${newTaskItem.id.id}")
                             DatabaseTaskItemMapper.toEntity(newTaskItem)
                                 .copy(state = TaskItemEntity.STATE_CLOSED)
                         } else {
+                            CustomLog.writeToFile("Merged new task item with state CREATED. Task: ${task.id.id}, task item id: ${newTaskItem.id.id}")
                             DatabaseTaskItemMapper.toEntity(newTaskItem)
                         }
                     )

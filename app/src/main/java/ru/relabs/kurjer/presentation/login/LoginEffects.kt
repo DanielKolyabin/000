@@ -11,6 +11,7 @@ import ru.relabs.kurjer.presentation.RootScreen
 import ru.relabs.kurjer.presentation.base.tea.CommonMessages
 import ru.relabs.kurjer.presentation.base.tea.msgEffect
 import ru.relabs.kurjer.presentation.base.tea.wrapInLoaders
+import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.Left
 import ru.relabs.kurjer.utils.Right
 import timber.log.Timber
@@ -64,7 +65,11 @@ object LoginEffects {
     private fun effectLogin(): LoginEffect = { c, s ->
         messages.send(LoginMessages.msgAddLoaders(1))
         when (val r = c.loginUseCase.login(s.login, s.password, s.isPasswordRemembered)) {
-            is Right -> withContext(Dispatchers.Main) { c.router.replaceScreen(RootScreen.tasks(true)) }
+            is Right -> {
+                CustomLog.writeToFile("Logged in user: ${r.value.login.login}")
+                withContext(Dispatchers.Main) { c.router.replaceScreen(RootScreen.tasks(true)) }
+            }
+
             is Left -> when (val e = r.value) {
                 is DomainException.ApiException -> messages.send(CommonMessages.msgError(r.value))
                 else -> withContext(Dispatchers.Main) { c.showOfflineLoginOffer() }

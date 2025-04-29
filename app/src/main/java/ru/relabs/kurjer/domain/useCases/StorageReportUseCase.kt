@@ -155,9 +155,15 @@ class StorageReportUseCase(
             storageRepository.updateReport(updatedReport, true)
             updatedReport.taskIds.forEach { taskId ->
                 CustomLog.writeToFile("Storage report saved to database")
-                CustomLog.writeToFile("User: ${currentUserStorage.getCurrentUserLogin()}, Task id = ${taskId}," +
-                        " storage id = ${report.storageId.id}, GPS = ${report.gps.lat} ${report.gps.long} ${report.gps.time}, " +
-                        "deviceCloseAnyDistance = ${report.closeData?.deviceCloseAnyDistance}, allowed distance = ${report.closeData?.deviceAllowedDistance}, distance = ${report.closeData?.deviceRadius}")
+                CustomLog.writeToFile(
+                    "User: ${currentUserStorage.getCurrentUserLogin()}, Task id = ${taskId}," +
+                            " storage id = ${updatedReport.storageId.id}, " +
+                            "GPS = ${updatedReport.gps.lat} " +
+                            "${updatedReport.gps.long} ${updatedReport.gps.time}, " +
+                            "deviceCloseAnyDistance = ${updatedReport.closeData?.deviceCloseAnyDistance}, " +
+                            "allowed distance = ${updatedReport.closeData?.deviceAllowedDistance}, " +
+                            "distance = ${updatedReport.closeData?.deviceRadius}"
+                )
                 storageRepository.createReportRequest(report.id, taskId, tokenStorage.getToken() ?: "")
                 val storageClose = StorageClosure(taskId, storage.id, Date())
                 val task = tasks.single { it.id == taskId }
