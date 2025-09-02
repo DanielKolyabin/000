@@ -183,20 +183,31 @@ private fun ClosureItem(
 }
 
 @Composable
-private fun ElmScaffoldContext<StorageReportContext, StorageReportState>.DescriptionInput(modifier: Modifier = Modifier) {
-    var descriptionInput by remember { mutableStateOf(stateSnapshot { it.storageReport?.description ?: "" }) }
+private fun ElmScaffoldContext<StorageReportContext, StorageReportState>.DescriptionInput(
+    modifier: Modifier = Modifier
+) {
+    var descriptionInput by remember {
+        mutableStateOf(stateSnapshot { it.storageReport?.description ?: "" })
+    }
 
-    LaunchedEffect(descriptionInput) { sendMessage(StorageReportMessages.msgDescriptionChanged(descriptionInput)) }
+    LaunchedEffect(descriptionInput) {
+        sendMessage(StorageReportMessages.msgDescriptionChanged(descriptionInput))
+    }
+
     DescriptionTextField(
         value = descriptionInput,
-        onValueChange = { descriptionInput = it },
+        onValueChange = { newValue ->
+            if (newValue.length <= 990) {
+                descriptionInput = newValue
+            }
+        },
         placeholder = stringResource(R.string.user_explanation_hint),
         modifier = modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .height(48.dp)
             .heightIn(max = 128.dp)
-            .padding(start = 8.dp, end = 8.dp)
+            .padding(horizontal = 8.dp)
     )
 }
 

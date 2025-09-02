@@ -199,21 +199,32 @@ fun ReportScreen(
 @Composable
 private fun ElmScaffoldContext<ReportContext, ReportState>.DescriptionInput() {
     val report by watchAsState { it.selectedTaskReport }
-    var descriptionInput by remember(report?.taskItemId) { mutableStateOf(report?.description ?: "") }
+    var descriptionInput by remember(report?.taskItemId) {
+        mutableStateOf(report?.description ?: "")
+    }
     val task by watchAsState { it.selectedTask }
 
     LaunchedEffect(descriptionInput, task) {
-        task?.let { sendMessage(ReportMessages.msgDescriptionChanged(descriptionInput, it)) }
+        task?.let {
+            if (descriptionInput.length <= 990) {
+                sendMessage(ReportMessages.msgDescriptionChanged(descriptionInput, it))
+            }
+        }
     }
+
     DescriptionTextField(
         value = descriptionInput,
-        onValueChange = { descriptionInput = it },
+        onValueChange = { newValue ->
+            if (newValue.length <= 990) {
+                descriptionInput = newValue
+            }
+        },
         placeholder = stringResource(R.string.user_explanation_hint),
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .height(48.dp)
-            .padding(start = 8.dp, end = 8.dp)
+            .padding(horizontal = 8.dp)
     )
 }
 

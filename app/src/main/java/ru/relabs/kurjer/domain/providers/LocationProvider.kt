@@ -52,7 +52,6 @@ class PlayServicesLocationProvider(
 
 
     private var lastReceivedLocation: Location? = null
-        get() = field
         set(v) {
             location.value = v
             field = v

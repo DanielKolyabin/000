@@ -44,6 +44,7 @@ import ru.relabs.kurjer.domain.models.PauseTimes
 import ru.relabs.kurjer.domain.models.Task
 import ru.relabs.kurjer.domain.models.TaskItemState
 import ru.relabs.kurjer.domain.models.User
+import ru.relabs.kurjer.domain.models.id
 import ru.relabs.kurjer.domain.models.photo.StorageReportPhoto
 import ru.relabs.kurjer.domain.models.state
 import ru.relabs.kurjer.domain.models.storage.StorageReportId
@@ -118,7 +119,7 @@ class DeliveryRepository(
             currentTime()
         ).map {
             val task = TaskMapper.fromRaw(it, deviceId)
-            CustomLog.writeToFile("$task")
+            CustomLog.writeToFile("Task: ${task.id.id}, task items: ${task.items.map {ti ->  ti.id.id }}")
             task
         }.filter {
             val completed = it.items.all { item -> item.state == TaskItemState.CLOSED }
