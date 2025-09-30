@@ -285,6 +285,8 @@ private fun ElmScaffoldContext<AddressesContext, AddressesState>.TaskItem(
                             TaskItemState.CREATED -> Color.Black.toArgb()
                         }
                     },
+                    supportTextSelectable = false,
+                    onExpand = null,
                     modifier = Modifier.weight(1f)
                 )
             }

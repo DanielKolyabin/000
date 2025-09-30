@@ -1,5 +1,6 @@
 package ru.relabs.kurjer.presentation.report
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -73,6 +74,7 @@ import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorGrayBase
 import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorGreenLight
 import ru.relabs.kurjer.presentation.base.tea.ElmController
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReportScreen(
     controller: ElmController<ReportContext, ReportState>,
@@ -215,8 +217,13 @@ private fun ElmScaffoldContext<ReportContext, ReportState>.DescriptionInput() {
     DescriptionTextField(
         value = descriptionInput,
         onValueChange = { newValue ->
-            if (newValue.length <= 990) {
-                descriptionInput = newValue
+            when {
+                newValue.length > 990 && descriptionInput.length < 990 -> {
+                    descriptionInput = newValue.take(990)
+                }
+                newValue.length <= 990 -> {
+                    descriptionInput = newValue
+                }
             }
         },
         placeholder = stringResource(R.string.user_explanation_hint),

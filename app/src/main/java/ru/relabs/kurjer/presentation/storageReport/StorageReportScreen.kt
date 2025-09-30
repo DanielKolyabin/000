@@ -1,6 +1,7 @@
 package ru.relabs.kurjer.presentation.storageReport
 
 import android.location.Location
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
@@ -55,6 +56,7 @@ import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorRedAlertTex
 import ru.relabs.kurjer.presentation.base.tea.ElmController
 import ru.relabs.kurjer.uiOld.helpers.formattedTimeDate
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StorageReportScreen(controller: ElmController<StorageReportContext, StorageReportState>) = ElmScaffold(controller) {
     val isLoading by watchAsState { it.loaders > 0 }
@@ -197,8 +199,13 @@ private fun ElmScaffoldContext<StorageReportContext, StorageReportState>.Descrip
     DescriptionTextField(
         value = descriptionInput,
         onValueChange = { newValue ->
-            if (newValue.length <= 990) {
-                descriptionInput = newValue
+            when {
+                newValue.length > 990 && descriptionInput.length < 990 -> {
+                    descriptionInput = newValue.take(990)
+                }
+                newValue.length <= 990 -> {
+                    descriptionInput = newValue
+                }
             }
         },
         placeholder = stringResource(R.string.user_explanation_hint),
@@ -230,7 +237,9 @@ private fun ElmScaffoldContext<StorageReportContext, StorageReportState>.CloseEr
                 HtmlText(
                     html = stringResource(id = it.msgRes, *it.msgFormat),
                     textColor = android.graphics.Color.BLACK,
-                    textSize = 16f
+                    textSize = 16f,
+                    supportTextSelectable = false,
+                    onExpand = null
                 )
             },
             acceptButton = {

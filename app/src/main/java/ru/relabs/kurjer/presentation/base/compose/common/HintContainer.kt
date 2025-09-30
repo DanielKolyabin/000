@@ -2,10 +2,9 @@ package ru.relabs.kurjer.presentation.base.compose.common
 
 import android.graphics.Color
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,22 +36,17 @@ import ru.relabs.kurjer.domain.repositories.TextSizeStorage
 import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorGradientEnd
 import ru.relabs.kurjer.presentation.base.compose.common.themes.ColorGradientStart
 
+@ExperimentalFoundationApi
 @Composable
 fun HintContainer(hintText: String, textSizeStorage: TextSizeStorage, modifier: Modifier = Modifier, minHeight: Dp = 100.dp,maxHeight: Dp = 510.dp) {
     val textSize by remember { textSizeStorage.textSize }.collectAsState()
     var expanded by remember { mutableStateOf(true) }
 
-    val interactionSource = remember { MutableInteractionSource() }
-
     Box(
         modifier
             .fillMaxWidth()
             .animateContentSize()
-            .then(if(expanded) Modifier.heightIn(30.dp, maxHeight).wrapContentHeight() else Modifier.height(minHeight))
-
-            .clickable(interactionSource = interactionSource, indication = null) {
-                expanded = !expanded
-            }
+            .then(if (expanded) Modifier.heightIn(30.dp, maxHeight).wrapContentHeight() else Modifier.height(minHeight))
     ) {
         Box(
             Modifier
@@ -102,7 +96,13 @@ fun HintContainer(hintText: String, textSizeStorage: TextSizeStorage, modifier: 
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
             ) {
-                HtmlText(html = hintText, textSize = textSize.toFloat(), textColor = Color.BLACK)
+                HtmlText(
+                    html = hintText,
+                    textSize = textSize.toFloat(),
+                    textColor = Color.BLACK,
+                    supportTextSelectable = true,
+                    onExpand = { expanded = !expanded }
+                )
             }
         }
     }

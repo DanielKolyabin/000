@@ -175,7 +175,9 @@ private fun ElmScaffoldContext<TasksContext, TasksState>.TaskItem(
                 textSize = 16f,
                 gravity = Gravity.CENTER,
                 typeface = sansSerifMedium,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                supportTextSelectable = false,
+                onExpand = null
             )
             if (task.state.state != TaskState.CREATED)
                 Icon(
