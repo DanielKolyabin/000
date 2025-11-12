@@ -25,7 +25,7 @@ android {
         applicationId = "abix.kurjer"
         minSdk = 26
         targetSdk = 33
-        versionCode = 305
+        versionCode = 306
         versionName = "$versionCode"
         buildConfigField("Boolean", "FEATURE_PHOTO_RADIUS", "true")
     }
@@ -35,13 +35,14 @@ android {
             buildConfigField("String", "API_URL", "\"https://courrmobileapi.courdm.ru\"")
         }
         create("productServerV2") {
+
             buildConfigField("String", "API_URL", "\"https://courrmobnew.courdm.ru\"")
         }
         create("debugServer") {
             buildConfigField("String", "API_URL", "\"http://warp.courdm.ru:8084\"")
         }
         create("debugV2Server") {
-            buildConfigField("String", "API_URL", "\"https://courrmobnew.courdm.ru\"")
+            buildConfigField("String", "API_URL", "\"https://warp.courdm.ru:8085\"")
         }
         create("localServer") {
             buildConfigField("String", "API_URL", "\"http://192.168.1.106:8090\"")

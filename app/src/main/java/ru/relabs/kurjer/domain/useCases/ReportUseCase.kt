@@ -1,7 +1,6 @@
 package ru.relabs.kurjer.domain.useCases
 
 import android.location.Location
-import ru.relabs.kurjer.BuildConfig
 import ru.relabs.kurjer.data.database.entities.ReportQueryItemEntity
 import ru.relabs.kurjer.data.database.entities.ReportQueryItemEntranceData
 import ru.relabs.kurjer.domain.controllers.TaskEvent
@@ -52,6 +51,8 @@ class ReportUseCase(
             )
         } ?: Int.MAX_VALUE.toDouble()
 
+        val cleanComment = result?.description ?: ""
+
         val reportItem = ReportQueryItemEntity(
             0,
             taskItem.id.id,
@@ -59,7 +60,7 @@ class ReportUseCase(
             taskItem.address.id.id,
             getReportLocation(location),
             Date(),
-            "ver${BuildConfig.VERSION_CODE} ${result?.description}" ,
+            cleanComment,
             when (taskItem) {
                 is TaskItem.Common -> taskItem.entrancesData.map {
                     val en = it.number

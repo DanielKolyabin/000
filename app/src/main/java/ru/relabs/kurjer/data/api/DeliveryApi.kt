@@ -42,7 +42,8 @@ interface DeliveryApi {
     @GET("api/v1/tasks")
     suspend fun getTasks(
         @Header("X-TOKEN") token: String,
-        @Query("current_time") currentTime: String
+        @Query("current_time") currentTime: String,
+        @Header("X-App-Version") appVersion: String? = null
     ): List<TaskResponse>
 
     @POST("api/v1/tasks/{id}/report")
@@ -51,7 +52,8 @@ interface DeliveryApi {
         @Path("id") taskItemId: Int,
         @Part("data") data: TaskItemReportRequest,
         @Part photos: List<MultipartBody.Part>,
-        @Query("token") token: String
+        @Query("token") token: String,
+        @Header("X-App-Version") appVersion: String? = null
     )
 
     @GET("api/v1/update")

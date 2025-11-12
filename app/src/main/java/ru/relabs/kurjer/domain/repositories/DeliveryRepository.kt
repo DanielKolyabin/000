@@ -15,6 +15,7 @@ import okhttp3.RequestBody
 import org.joda.time.DateTime
 import retrofit2.HttpException
 import retrofit2.Response
+import ru.relabs.kurjer.BuildConfig
 import ru.relabs.kurjer.data.api.DeliveryApi
 import ru.relabs.kurjer.data.database.AppDatabase
 import ru.relabs.kurjer.data.database.entities.FirmRejectReason
@@ -116,7 +117,8 @@ class DeliveryRepository(
         CustomLog.writeToFile("Received tasks from server")
         deliveryApi.getTasks(
             token,
-            currentTime()
+            currentTime(),
+            "ver${BuildConfig.VERSION_CODE}"
         ).map {
             val task = TaskMapper.fromRaw(it, deviceId)
             CustomLog.writeToFile("Task: ${task.id.id}, task items: ${task.items.map {ti ->  ti.id.id }}")
@@ -247,7 +249,8 @@ class DeliveryRepository(
             item.taskItemId,
             reportObject,
             photoParts,
-            item.token
+            item.token,
+            "ver${BuildConfig.VERSION_CODE}"
         )
     }
 
