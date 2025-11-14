@@ -16,6 +16,7 @@ import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -89,11 +90,12 @@ class PlayServicesLocationProvider(
                 }
             }
         }
-        val request = LocationRequest.create().apply {
-            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-            fastestInterval = 1000
-            interval = 5000
-        }
+        val request = LocationRequest.Builder(
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY,  // GPS + Сеть + WiFi
+            5000L // interval
+        ).setMinUpdateIntervalMillis(1000L) // fastestInterval
+            .build()
+
         val callback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
                 if (!channel.isClosedForSend) {
@@ -142,12 +144,11 @@ class PlayServicesLocationProvider(
             return false
         }
         CustomLog.writeToFile("GPS LOG: Start In Background")
-        val request = LocationRequest().apply {
-            fastestInterval = 10 * 1000
-            interval = 60 * 1000
-
-            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-        }
+        val request = LocationRequest.Builder(
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY,  // GPS + Сеть + WiFi
+            120000L // interval - 120 секунд
+        ).setMinUpdateIntervalMillis(30000L) // fastestInterval - 30 секунд
+            .build()
 
         isBackgroundRunning = true
         mainHandlerScope.launch(Dispatchers.Main) {

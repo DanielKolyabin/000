@@ -6,6 +6,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.LocationSettingsStatusCodes
+import com.google.android.gms.location.Priority
 import ru.relabs.kurjer.utils.NetworkHelper
 import ru.relabs.kurjer.utils.debug
 
@@ -28,11 +29,12 @@ class GPSFeatureChecker(a: Activity) : FeatureChecker(a) {
             .addApi(LocationServices.API).build()
         googleApiClient.connect()
 
-        val locationRequest = LocationRequest.create()
-        locationRequest.priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-        locationRequest.interval = 30000
-        locationRequest.fastestInterval = 15000
-        locationRequest.smallestDisplacement = 10f
+        val locationRequest = LocationRequest.Builder(
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+            30000L
+        ).setMinUpdateIntervalMillis(15000L)
+            .setMinUpdateDistanceMeters(10f)
+            .build()
 
         val builder = LocationSettingsRequest.Builder().addLocationRequest(locationRequest)
         builder.setAlwaysShow(true)
