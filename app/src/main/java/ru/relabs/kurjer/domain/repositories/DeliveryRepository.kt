@@ -118,7 +118,7 @@ class DeliveryRepository(
         deliveryApi.getTasks(
             token,
             currentTime(),
-            "ver${BuildConfig.VERSION_CODE}"
+            "${BuildConfig.VERSION_CODE}"
         ).map {
             val task = TaskMapper.fromRaw(it, deviceId)
             CustomLog.writeToFile("Task: ${task.id.id}, task items: ${task.items.map {ti ->  ti.id.id }}")
@@ -250,7 +250,7 @@ class DeliveryRepository(
             reportObject,
             photoParts,
             item.token,
-            "ver${BuildConfig.VERSION_CODE}"
+            "${BuildConfig.VERSION_CODE}"
         )
     }
 

@@ -39,6 +39,33 @@ class ApiProvider(deliveryUrl: String) {
         }
     }
 
+
+    private val specialHeadersInterceptor: Interceptor = object : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val original = chain.request()
+            val url = original.url.toString()
+            val method = original.method
+
+
+            val isDataModification = method == "POST" || method == "PUT" || method == "PATCH"
+
+
+            val isTargetEndpoint = url.contains("/report") ||
+                    url.contains("/close") ||
+                    url.contains("/complete") ||
+                    url.contains("/photo")
+
+            if (isDataModification && isTargetEndpoint) {
+                val builder = original.newBuilder()
+                    .addHeader("X-App-Version", "Kurjer-Special-1.0")
+
+                return chain.proceed(builder.build())
+            }
+
+            return chain.proceed(original)
+        }
+    }
+
     init {
         httpClient = buildClient()
         deliveryApi = buildRetrofit(httpClient, deliveryUrl).create()
@@ -65,5 +92,6 @@ class ApiProvider(deliveryUrl: String) {
             }
         }
         .addInterceptor(timeoutInterceptor)
+        .addInterceptor(specialHeadersInterceptor) // ДОБАВЛЯЕМ специальные заголовки
         .build()
 }

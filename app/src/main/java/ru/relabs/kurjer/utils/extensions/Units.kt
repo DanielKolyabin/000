@@ -2,13 +2,11 @@ package ru.relabs.kurjer.utils.extensions
 
 import android.content.Context
 import android.content.res.Resources
-import android.util.TimeUtils
 import android.util.TypedValue
 import android.view.View
 import java.math.BigInteger
 import java.security.MessageDigest
-import java.util.*
-import java.util.concurrent.TimeUnit
+import java.util.Date
 
 /**
  * Created by Daniil Kurchanov on 06.11.2019.
@@ -38,5 +36,5 @@ fun View.dip(dp: Number): Float {
     return resources.dip(dp)
 }
 
-fun Date.isLocationExpired(timeout: Long = 3*60*1000) =
-    (Date().time - time) > timeout//TimeUnit.MINUTES.toMillis(timeout)
+fun Date.isLocationExpired(timeout: Long = 10*60*1000) =
+    (Date().time - time) > timeout
