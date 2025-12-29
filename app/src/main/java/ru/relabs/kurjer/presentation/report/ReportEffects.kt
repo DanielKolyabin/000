@@ -46,6 +46,30 @@ import java.util.UUID
 /**
  * Created by Daniil Kurchanov on 02.04.2020.
  */
+
+private fun isLocationInRadius(
+    photoLocation: Location,
+    houseLat: Double,
+    houseLon: Double,
+    houseRadius: Float
+): Boolean {
+    val photoRadius = photoLocation.accuracy.toFloat()
+    val distance = calculateDistance(
+        photoLocation.latitude,
+        photoLocation.longitude,
+        houseLat,
+        houseLon
+    )
+
+    // Проверяем пересечение множеств: расстояние ≤ сумме радиусов
+    return distance <= (houseRadius + photoRadius)
+}
+
+// Проверка точности координат (пункт 2 из ТЗ)
+private fun isLocationAccurate(location: Location?): Boolean {
+    return location?.accuracy?.let { it <= 50f } ?: false
+}
+
 object ReportEffects {
     fun effectLoadData(
         itemIds: List<Pair<TaskId, TaskItemId>>,
@@ -195,24 +219,39 @@ object ReportEffects {
             null -> c.showError("re:106", true)
             else -> {
                 val location = c.locationProvider.lastReceivedLocation()
-                val distance = location?.let {
-                    calculateDistance(
-                        location.latitude,
-                        location.longitude,
+
+                // Пункт 8 из ТЗ: дописываем точность в лог для крэшдога
+                CustomLog.writeToFile(
+                    "GPS LOG: Photo validation - lat=${location?.latitude}, " +
+                            "lon=${location?.longitude}, accuracy=${location?.accuracy}m, " +
+                            "time=${Date(location?.time ?: 0).formatedWithSecs()}, " +
+                            "house=(${selected.taskItem.address.lat}, ${selected.taskItem.address.long}), " +
+                            "houseRadius=${selected.taskItem.closeRadius}m, " +
+                            "taskItem=${selected.taskItem.id}"
+                )
+
+                // Проверяем пересечение множеств (пункт 1 из ТЗ)
+                val isInRadius = location?.let { loc ->
+                    isLocationInRadius(
+                        loc,
                         selected.taskItem.address.lat.toDouble(),
-                        selected.taskItem.address.long.toDouble()
+                        selected.taskItem.address.long.toDouble(),
+                        selected.taskItem.closeRadius.toFloat()
                     )
-                } ?: Int.MAX_VALUE.toDouble()
+                } ?: false
 
                 val locationNotValid = location == null || Date(location.time).isLocationExpired()
+                val isAccurate = isLocationAccurate(location)
+
                 CustomLog.writeToFile(
-                    "Validate photo radius (valid: ${!locationNotValid}): " +
-                            "${location?.latitude}, ${location?.longitude}, ${location?.time}, " +
+                    "GPS LOG: Photo validation result - valid: ${!locationNotValid}, " +
+                            "inRadius: $isInRadius, accurate: $isAccurate, " +
                             "photoRadiusRequired: ${c.settingsRepository.isPhotoRadiusRequired}, " +
-                            "allowedDistance: ${selected.taskItem.closeRadius}, " +
-                            "distance: $distance, " +
                             "targetTaskItem: ${selected.taskItem.id}"
                 )
+
+                // Проверяем режим Mar (пункт 7 из ТЗ)
+                val isMarMode = !c.settingsRepository.isPhotoRadiusRequired
 
                 if (locationNotValid && withLocationLoading) {
                     coroutineScope {
@@ -245,12 +284,9 @@ object ReportEffects {
                         )
                     }
                 } else {
-                    if (!c.settingsRepository.isPhotoRadiusRequired) {
-                        //https://git.relabs.ru/kurier/app/-/issues/87 если юзер может делать фото и закрывать дома вне радиуса - ему нужно показывать диалог (он админ).
-                        //Если же он может только делать фото, ему о диалоге знать не надо, что бы не особо пользовался этим
-                        val shouldSuppressDialog = c.settingsRepository.isCloseRadiusRequired
-
-                        if (distance > selected.taskItem.closeRadius && withAnyRadiusWarning && !shouldSuppressDialog) {
+                    if (isMarMode) {
+                        // Режим Mar - не показываем сообщения о неточных координатах (пункт 7)
+                        if (withAnyRadiusWarning) {
                             withContext(Dispatchers.Main) {
                                 c.showCloseError(
                                     R.string.report_close_location_far_warning,
@@ -263,30 +299,45 @@ object ReportEffects {
                         }
                         messages.send(msgFactory())
                     } else {
+                        // Обычный режим - проверяем по новой логике
                         when {
-                            locationNotValid -> withContext(Dispatchers.Main) {
-                                c.showCloseError(
-                                    R.string.report_close_location_null_error,
-                                    false,
-                                    null,
-                                    null,
-                                    emptyArray()
-                                )
+                            locationNotValid -> {
+                                // Пункт 5 из ТЗ: "Не определились координаты"
+                                withContext(Dispatchers.Main) {
+                                    c.showCloseError(
+                                        R.string.report_close_location_null_error,
+                                        false,
+                                        null,
+                                        null,
+                                        emptyArray()
+                                    )
+                                }
                             }
 
-                            distance > selected.taskItem.closeRadius -> withContext(Dispatchers.Main) {
-                                c.showCloseError(
-                                    R.string.report_close_location_far_error,
-                                    false,
-                                    null,
-                                    null,
-                                    emptyArray()
-                                )
+                            !isInRadius -> {
+                                if (isAccurate) {
+                                    // Пункт 4 из ТЗ: точные координаты, но не попали в пересечение
+                                    withContext(Dispatchers.Main) {
+                                        c.showCloseError(
+                                            R.string.report_close_location_far_error,
+                                            false,
+                                            null,
+                                            null,
+                                            emptyArray()
+                                        )
+                                    }
+                                } else {
+                                    // Пункт 3 из ТЗ: неточные координаты и вне радиуса
+                                    withContext(Dispatchers.Main) {
+                                        c.showInaccurateCoordinatesDialog()
+                                    }
+                                }
                             }
 
-                            else ->
+                            else -> {
+                                // В радиусе - можно фотографировать
                                 messages.send(msgFactory())
-
+                            }
                         }
                     }
                 }
@@ -524,13 +575,30 @@ object ReportEffects {
                         ?.all { entrance -> s.selectedTaskPhotos.any { it.photo.entranceNumber == entrance.entranceNumber } } == true
 
                     val location = c.locationProvider.lastReceivedLocation()
+
+                    // Пункт 8 из ТЗ: дописываем точность в лог для крэшдога
                     CustomLog.writeToFile(
-                        "GPS LOG: Close check with location(${location?.latitude}, ${location?.longitude}, ${
-                            Date(
-                                location?.time ?: 0
-                            ).formatedWithSecs()
-                        })"
+                        "GPS LOG: Close check - lat=${location?.latitude}, " +
+                                "lon=${location?.longitude}, accuracy=${location?.accuracy}m, " +
+                                "time=${Date(location?.time ?: 0).formatedWithSecs()}, " +
+                                "house=(${selected.taskItem.address.lat}, ${selected.taskItem.address.long}), " +
+                                "houseRadius=${selected.taskItem.closeRadius}m, " +
+                                "taskItem=${selected.taskItem.id}"
                     )
+
+                    // Проверяем пересечение множеств (пункт 1 из ТЗ)
+                    val isInRadius = location?.let { loc ->
+                        isLocationInRadius(
+                            loc,
+                            selected.taskItem.address.lat.toDouble(),
+                            selected.taskItem.address.long.toDouble(),
+                            selected.taskItem.closeRadius.toFloat()
+                        )
+                    } ?: false
+
+                    val locationNotValid = location == null || Date(location.time).isLocationExpired()
+                    val isAccurate = isLocationAccurate(location)
+                    val isMarMode = !c.settingsRepository.isCloseRadiusRequired
 
                     if (c.storageReportUseCase.isStorageReportActuallyRequired(selected.task)) {
                         withContext(Dispatchers.Main) {
@@ -572,20 +640,12 @@ object ReportEffects {
                             messages.send(msgEffect(effectCloseCheck(false, rejectReason)))
                         }
                     } else {
-                        val distance = location?.let {
-                            calculateDistance(
-                                location.latitude,
-                                location.longitude,
-                                selected.taskItem.address.lat.toDouble(),
-                                selected.taskItem.address.long.toDouble()
-                            )
-                        } ?: Int.MAX_VALUE.toDouble()
-
-
                         val shadowClose: Boolean = withContext(Dispatchers.Main) {
-                            if (c.settingsRepository.isCloseRadiusRequired) {
+                            if (!isMarMode) {
+                                // Обычный режим
                                 when {
                                     location == null -> {
+                                        // Пункт 5 из ТЗ
                                         c.showCloseError(
                                             R.string.report_close_location_null_error,
                                             false,
@@ -596,15 +656,28 @@ object ReportEffects {
                                         true
                                     }
 
-                                    distance > selected.taskItem.closeRadius -> {
-                                        c.showCloseError(
-                                            R.string.report_close_location_far_error,
-                                            false,
-                                            null,
-                                            rejectReason,
-                                            emptyArray()
-                                        )
-                                        true
+                                    !isInRadius -> {
+                                        if (isAccurate) {
+                                            // Пункт 4 из ТЗ
+                                            c.showCloseError(
+                                                R.string.report_close_location_far_error,
+                                                false,
+                                                null,
+                                                rejectReason,
+                                                emptyArray()
+                                            )
+                                            true
+                                        } else {
+                                            // Для закрытия тоже показываем сообщение о неточных координатах
+                                            c.showCloseError(
+                                                R.string.report_close_location_far_error,
+                                                false,
+                                                null,
+                                                rejectReason,
+                                                emptyArray()
+                                            )
+                                            true
+                                        }
                                     }
 
                                     else -> {
@@ -613,6 +686,7 @@ object ReportEffects {
                                     }
                                 }
                             } else {
+                                // Режим Mar
                                 when {
                                     location == null -> {
                                         c.showCloseError(
@@ -625,7 +699,7 @@ object ReportEffects {
                                         false
                                     }
 
-                                    distance > selected.taskItem.closeRadius -> {
+                                    !isInRadius -> {
                                         c.showCloseError(
                                             R.string.report_close_location_far_warning,
                                             true,

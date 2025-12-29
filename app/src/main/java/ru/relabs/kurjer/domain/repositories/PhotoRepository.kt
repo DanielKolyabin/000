@@ -9,6 +9,7 @@ import ru.relabs.kurjer.data.database.entities.TaskItemPhotoEntity
 import ru.relabs.kurjer.domain.mappers.database.DatabasePhotoMapper
 import ru.relabs.kurjer.domain.models.GPSCoordinatesModel
 import ru.relabs.kurjer.domain.models.TaskItem
+import ru.relabs.kurjer.domain.models.address
 import ru.relabs.kurjer.domain.models.id
 import ru.relabs.kurjer.domain.models.photo.TaskItemPhoto
 import ru.relabs.kurjer.domain.models.taskId
@@ -27,6 +28,15 @@ class PhotoRepository(private val db: AppDatabase, private val pathsProvider: Pa
         location: Location?
     ): TaskItemPhoto =
         withContext(Dispatchers.IO) {
+
+            // Пункт 8 из ТЗ: дописываем точность в крэшдог
+            CustomLog.writeToFile(
+                "GPS LOG: Save photo - lat=${location?.latitude}, " +
+                        "lon=${location?.longitude}, accuracy=${location?.accuracy}m, " +
+                        "entrance=$entrance, taskItemId=${taskItem.id}, " +
+                        "address=${taskItem.address.name}, uuid=$uuid"
+            )
+
             val gps = GPSCoordinatesModel(
                 location?.latitude ?: 0.0,
                 location?.longitude ?: 0.0,

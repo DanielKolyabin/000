@@ -128,4 +128,5 @@
     <string name="exteral_storage_permission_request">Необходимо дать разрешение приложению \"КурьерV2\" для управления всеми файлами</string>
     <string name="wrong_password_error">Неправильный пароль</string>
     <string name="vpn_turn_off_warning">Необходимо выключить VPN</string>
+    <string name="report_inaccurate_coordinates_error">Неточные координаты. Поменяй место. Попробуй еще раз.\nNoto\'g\'u koordinatalar, Joyoi o\'zgarttjüng . Yana utiulb ko\'ting</string>
 </resources>

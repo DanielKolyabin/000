@@ -5,8 +5,8 @@ import android.location.Location
 import android.net.Uri
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import ru.relabs.kurjer.domain.models.StorageClosure
 import ru.relabs.kurjer.domain.controllers.TaskEventController
+import ru.relabs.kurjer.domain.models.StorageClosure
 import ru.relabs.kurjer.domain.models.Task
 import ru.relabs.kurjer.domain.models.photo.StorageReportPhoto
 import ru.relabs.kurjer.domain.models.storage.StorageReport
@@ -57,6 +57,8 @@ class StorageReportContext(val errorContext: ErrorContextImpl = ErrorContextImpl
     val textSizeStorage: TextSizeStorage by inject()
     val taskEventController: TaskEventController by inject()
 
+    // Добавляем новый колбэк для сообщения о неточных координатах (пункт 3 из ТЗ)
+    var showInaccurateCoordinatesDialog: () -> Unit = {}
     var showError: suspend (code: String, isFatal: Boolean) -> Unit = { _, _ -> }
     var showCloseError: (msgRes: Int, showNext: Boolean, location: Location?, msgFormat: Array<Any>) -> Unit =
         { _, _, _, _ -> }

@@ -13,6 +13,7 @@ import android.text.Html
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.FileProvider
@@ -28,7 +29,6 @@ import ru.relabs.kurjer.presentation.base.fragment.BaseFragment
 import ru.relabs.kurjer.presentation.base.tea.defaultController
 import ru.relabs.kurjer.presentation.base.tea.msgEmpty
 import ru.relabs.kurjer.presentation.base.tea.sendMessage
-import ru.relabs.kurjer.presentation.report.ReportFragment
 import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.extensions.showDialog
 import java.io.File
@@ -77,30 +77,60 @@ class StorageReportFragment : BaseFragment() {
             PHOTO_DATA_KEY
         )?.also {
             savedInstanceState.remove(PHOTO_DATA_KEY)
-
             CustomLog.writeToFile("Request Photo: Photo Data Restored ${it}")
         }
         controller.context.errorContext.attach(view)
         controller.context.getBatteryLevel = ::getBatteryLevel
         controller.context.requestPhoto = ::requestPhoto
-//        controller.context.showCloseError = ::showCloseError
-//        controller.context.showError = ::showFatalError
-//        controller.context.showPausedWarning = ::showPausedWarning
-//        controller.context.showPhotosWarning = ::showPhotosWarning
-//        controller.context.showPreCloseDialog = ::showPreCloseDialog
+
+        // ========== НАЧАЛО НОВОГО КОДА ==========
+        // Раскомментировать и добавить все колбэки:
+        controller.context.showCloseError = ::showCloseError
+        controller.context.showError = ::showFatalError
+        controller.context.showPausedWarning = ::showPausedWarning
+        controller.context.showPhotosWarning = ::showPhotosWarning
+        controller.context.showPreCloseDialog = ::showPreCloseDialog
+        // ========== КОНЕЦ НОВОГО КОДА ==========
+
         controller.context.contentResolver = { requireContext().contentResolver }
+
+        // ========== НАЧАЛО НОВОГО КОДА ==========
+        // Добавляем колбэк для сообщения о неточных координатах
+        controller.context.showInaccurateCoordinatesDialog = ::showInaccurateCoordinatesDialog
+        // ========== КОНЕЦ НОВОГО КОДА ==========
+    }
+    // Метод для показа диалога о неточных координатах (пункт 3 из ТЗ)
+    private fun showInaccurateCoordinatesDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Неточные координаты")
+            .setMessage(getString(R.string.report_inaccurate_coordinates_error))
+            .setPositiveButton("OK") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setCancelable(false)
+            .show()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         controller.context.getBatteryLevel = { null }
         controller.context.requestPhoto = { _, _, _ -> }
-//        controller.context.showCloseError = { _, _, _, _ -> }
-//        controller.context.showError = { _, _ -> }
-//        controller.context.showPausedWarning = {}
-//        controller.context.showPhotosWarning = {}
+
+        // ========== НАЧАЛО НОВОГО КОДА ==========
+        // Раскомментировать и добавить сброс всех колбэков:
+        controller.context.showCloseError = { _, _, _, _ -> }
+        controller.context.showError = { _, _ -> }
+        controller.context.showPausedWarning = {}
+        controller.context.showPhotosWarning = {}
+        controller.context.showPreCloseDialog = { _ -> }
+        // ========== КОНЕЦ НОВОГО КОДА ==========
+
+        // ========== НАЧАЛО НОВОГО КОДА ==========
+        // Сбрасываем колбэк для сообщения о неточных координатах
+        controller.context.showInaccurateCoordinatesDialog = {}
+        // ========== КОНЕЦ НОВОГО КОДА ==========
+
         controller.context.contentResolver = { null }
-//        controller.context.showPreCloseDialog = { _ -> }
         controller.context.errorContext.detach()
     }
 
@@ -209,7 +239,10 @@ class StorageReportFragment : BaseFragment() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != ReportFragment.REQUEST_PHOTO_CODE) return
+
+        // Используем свою константу вместо ReportFragment.REQUEST_PHOTO_CODE
+        if (requestCode != REQUEST_PHOTO_CODE) return
+
         val photoData = newPhotoData
         newPhotoData = null
         if (resultCode != Activity.RESULT_OK && resultCode != Activity.RESULT_CANCELED) {
@@ -241,6 +274,7 @@ class StorageReportFragment : BaseFragment() {
             )
         )
     }
+
 
     companion object {
         private const val PHOTO_DATA_KEY = "photo_data"

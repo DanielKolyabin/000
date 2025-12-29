@@ -126,6 +126,20 @@ class ReportFragment : BaseFragment() {
         controller.context.contentResolver = { requireContext().contentResolver }
         controller.context.showRejectDialog = ::showRejectDialog
         controller.context.showDescriptionInputDialog = ::showDescriptionInputDialog
+        // Добавляем колбэк для сообщения о неточных координатах
+        controller.context.showInaccurateCoordinatesDialog = ::showInaccurateCoordinatesDialog
+    }
+
+    private fun showInaccurateCoordinatesDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Неточные координаты")
+            .setMessage(getString(R.string.report_inaccurate_coordinates_error))
+            .setPositiveButton("OK") { dialog, _ ->
+                dialog.dismiss()
+                isCloseClicked = false
+            }
+            .setCancelable(false)
+            .show()
     }
 
     private fun showDescriptionInputDialog(entranceNumber: EntranceNumber, description: String, isEditable: Boolean) {
@@ -306,6 +320,12 @@ class ReportFragment : BaseFragment() {
         controller.context.showPreCloseDialog = { _, _ -> }
         controller.context.getBatteryLevel = { null }
         controller.context.contentResolver = { null }
+        // Сбрасываем колбэк для сообщения о неточных координатах
+        controller.context.showInaccurateCoordinatesDialog = {}
+        // Сбрасываем другие колбэки
+        controller.context.showRejectDialog = {}
+        controller.context.showDescriptionInputDialog = { _, _, _ -> }
+
         controller.context.errorContext.detach()
         isCloseClicked = false
     }

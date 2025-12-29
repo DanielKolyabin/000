@@ -155,8 +155,9 @@ class SettingsRepository(
         isStoragePhotoRadiusRequired: Boolean
     ) {
         val editor = sharedPreferences.edit()
-        editor.putBoolean(RADIUS_REQUIRED_KEY, isStorageCloseRadiusRequired)
-        editor.putBoolean(PHOTO_REQUIRED_KEY, isStoragePhotoRadiusRequired)
+        // Используем правильные ключи для склада
+        editor.putBoolean(STORAGE_RADIUS_REQUIRED_KEY, isStorageCloseRadiusRequired)
+        editor.putBoolean(STORAGE_PHOTO_REQUIRED_KEY, isStoragePhotoRadiusRequired)
         editor.apply()
     }
 

@@ -18,6 +18,7 @@ import ru.relabs.kurjer.presentation.RootScreen
 import ru.relabs.kurjer.presentation.base.tea.msgEffect
 import ru.relabs.kurjer.presentation.base.tea.wrapInLoaders
 import ru.relabs.kurjer.uiOld.fragments.YandexMapFragment
+import ru.relabs.kurjer.uiOld.helpers.formatedWithSecs
 import ru.relabs.kurjer.utils.CustomLog
 import ru.relabs.kurjer.utils.Either
 import ru.relabs.kurjer.utils.ImageUtils
@@ -30,7 +31,27 @@ import java.io.File
 import java.util.Date
 import java.util.UUID
 
+private fun isLocationInRadius(
+    photoLocation: Location,
+    storageLat: Double,
+    storageLon: Double,
+    storageRadius: Float
+): Boolean {
+    val photoRadius = photoLocation.accuracy.toFloat()
+    val distance = calculateDistance(
+        photoLocation.latitude,
+        photoLocation.longitude,
+        storageLat,
+        storageLon
+    )
 
+    return distance <= (storageRadius + photoRadius)
+}
+
+// Проверка точности координат (пункт 2 из ТЗ)
+private fun isLocationAccurate(location: Location?): Boolean {
+    return location?.accuracy?.let { it <= 50f } ?: false
+}
 object StorageReportEffects {
 
 
@@ -116,26 +137,39 @@ object StorageReportEffects {
                 if (s.tasks.isNotEmpty()) {
                     val storage = s.tasks.first().storage
                     val location = c.locationProvider.lastReceivedLocation()
-                    val distance = location?.let {
-                        calculateDistance(
-                            location.latitude,
-                            location.longitude,
-                            storage.lat.toDouble(),
-                            storage.long.toDouble()
-                        )
-                    } ?: Int.MAX_VALUE.toDouble()
 
-                    val locationNotValid =
-                        location == null || Date(location.time).isLocationExpired()
+                    // Пункт 8 из ТЗ: дописываем точность в лог для крэшдога
+                    CustomLog.writeToFile(
+                        "GPS LOG: Storage photo check - lat=${location?.latitude}, " +
+                                "lon=${location?.longitude}, accuracy=${location?.accuracy}m, " +
+                                "time=${Date(location?.time ?: 0).formatedWithSecs()}, " +
+                                "storage=(${storage.lat}, ${storage.long}), " +
+                                "storageRadius=${storage.closeDistance}m, " +
+                                "storageId=${storage.id}"
+                    )
+
+                    // Проверяем пересечение множеств (пункт 1 из ТЗ)
+                    val isInRadius = location?.let { loc ->
+                        isLocationInRadius(
+                            loc,
+                            storage.lat.toDouble(),
+                            storage.long.toDouble(),
+                            storage.closeDistance.toFloat()
+                        )
+                    } ?: false
+
+                    val locationNotValid = location == null || Date(location.time).isLocationExpired()
+                    val isAccurate = isLocationAccurate(location)
 
                     CustomLog.writeToFile(
-                        "Validate photo radius (valid: ${!locationNotValid}): " +
-                                "${location?.latitude}, ${location?.longitude}, ${location?.time}, " +
-                                "photoRadiusRequired: ${c.settingsRepository.isPhotoRadiusRequired}, " +
-                                "allowedDistance: ${storage.closeDistance}, " +
-                                "distance: $distance, " +
-                                "storage id: ${storage.id}"
+                        "GPS LOG: Storage validation - valid: ${!locationNotValid}, " +
+                                "inRadius: $isInRadius, accurate: $isAccurate, " +
+                                "photoRadiusRequired: ${c.settingsRepository.isStoragePhotoRadiusRequired}, " +
+                                "storageId: ${storage.id}"
                     )
+
+                    // Проверяем режим Mar для склада
+                    val isMarMode = !c.settingsRepository.isStoragePhotoRadiusRequired
 
                     if (locationNotValid && withLocationLoading) {
                         coroutineScope {
@@ -168,13 +202,19 @@ object StorageReportEffects {
                             )
                         }
                     } else {
-                        if (!c.settingsRepository.isStoragePhotoRadiusRequired) {
-                            //https://git.relabs.ru/kurier/app/-/issues/87 если юзер может делать фото и закрывать дома вне радиуса - ему нужно показывать диалог (он админ).
-                            //Если же он может только делать фото, ему о диалоге знать не надо, что бы не особо пользовался этим
-                            val shouldSuppressDialog =
-                                c.settingsRepository.isStorageCloseRadiusRequired
+                        if (isMarMode) {
+                            // Режим Mar - не показываем сообщения о неточных координатах
+                            val distance = location?.let {
+                                calculateDistance(
+                                    location.latitude,
+                                    location.longitude,
+                                    storage.lat.toDouble(),
+                                    storage.long.toDouble()
+                                )
+                            } ?: Int.MAX_VALUE.toDouble()
 
-                            if (distance > storage.closeDistance && withAnyRadiusWarning && !shouldSuppressDialog) {
+                            if (distance > storage.closeDistance && withAnyRadiusWarning &&
+                                !c.settingsRepository.isStorageCloseRadiusRequired) {
                                 withContext(Dispatchers.Main) {
                                     c.showCloseError(
                                         R.string.storage_report_close_location_far_warning,
@@ -182,10 +222,8 @@ object StorageReportEffects {
                                         null,
                                         emptyArray()
                                     )
-
                                 }
                             }
-
                             messages.send(msgFactory())
                         } else {
                             when {
@@ -198,18 +236,26 @@ object StorageReportEffects {
                                     )
                                 }
 
-                                distance > storage.closeDistance -> withContext(Dispatchers.Main) {
-                                    c.showCloseError(
-                                        R.string.storage_close_location_far_error,
-                                        false,
-                                        null,
-                                        emptyArray()
-                                    )
+                                !isInRadius -> {
+                                    if (isAccurate) {
+                                        // Точные координаты, но вне радиуса
+                                        withContext(Dispatchers.Main) {
+                                            c.showCloseError(
+                                                R.string.storage_close_location_far_error,
+                                                false,
+                                                null,
+                                                emptyArray()
+                                            )
+                                        }
+                                    } else {
+                                        // Неточные координаты и вне радиуса
+                                        withContext(Dispatchers.Main) {
+                                            c.showInaccurateCoordinatesDialog()
+                                        }
+                                    }
                                 }
 
-                                else ->
-                                    messages.send(msgFactory())
-
+                                else -> messages.send(msgFactory())
                             }
                         }
                     }
@@ -355,17 +401,19 @@ object StorageReportEffects {
                 messages.send(msgEffect(effectCloseCheck(false)))
             }
         } else {
-
-            val distance = location?.let {
-                calculateDistance(
-                    location.latitude,
-                    location.longitude,
+            // Используем новую логику проверки
+            val isInRadius = location?.let { loc ->
+                isLocationInRadius(
+                    loc,
                     storage.lat.toDouble(),
-                    storage.long.toDouble()
+                    storage.long.toDouble(),
+                    storage.closeDistance.toFloat()
                 )
-            } ?: Int.MAX_VALUE.toDouble()
+            } ?: false
 
+            val isAccurate = isLocationAccurate(location)
             val required = c.storageReportUseCase.getCloseRadiusRequirement()
+
             val shadowClose: Boolean = withContext(Dispatchers.Main) {
                 if (required) {
                     when {
@@ -379,14 +427,25 @@ object StorageReportEffects {
                             true
                         }
 
-                        distance > storage.closeDistance -> {
-                            c.showCloseError(
-                                R.string.storage_close_location_far_error,
-                                false,
-                                null,
-                                emptyArray()
-                            )
-                            true
+                        !isInRadius -> {
+                            if (isAccurate) {
+                                c.showCloseError(
+                                    R.string.storage_close_location_far_error,
+                                    false,
+                                    null,
+                                    emptyArray()
+                                )
+                                true
+                            } else {
+                                // Для закрытия склада с неточными координатами
+                                c.showCloseError(
+                                    R.string.storage_close_location_far_error,
+                                    false,
+                                    null,
+                                    emptyArray()
+                                )
+                                true
+                            }
                         }
 
                         else -> {
@@ -395,6 +454,16 @@ object StorageReportEffects {
                         }
                     }
                 } else {
+                    // Режим Mar для закрытия
+                    val distance = location?.let {
+                        calculateDistance(
+                            location.latitude,
+                            location.longitude,
+                            storage.lat.toDouble(),
+                            storage.long.toDouble()
+                        )
+                    } ?: Int.MAX_VALUE.toDouble()
+
                     when {
                         location == null -> {
                             c.showCloseError(

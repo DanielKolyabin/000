@@ -127,6 +127,8 @@ class ReportContext(val errorContext: ErrorContextImpl = ErrorContextImpl()) :
     val storageReportUseCase: StorageReportUseCase by inject()
     val textSizeStorage: TextSizeStorage by inject()
 
+    // Добавляем новый колбэк для сообщения о неточных координатах (пункт 3 из ТЗ)
+    var showInaccurateCoordinatesDialog: () -> Unit = {}
     var showError: suspend (code: String, isFatal: Boolean) -> Unit = { _, _ -> }
     var requestPhoto: (entrance: Int, multiplePhoto: Boolean, targetFile: File, uuid: UUID) -> Unit = { _, _, _, _ -> }
     var hideKeyboard: () -> Unit = {}
